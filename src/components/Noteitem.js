@@ -5,7 +5,7 @@ import { getNoteColorStyle } from "../utils/noteColors";
 
 const Noteitem = (props) => {
     const context = useContext(noteContext);
-    const { deleteNote, togglePin, darkMode } = context;
+    const { deleteNote, darkMode } = context;
     const { note, updateNote, viewNote, viewMode = "grid" } = props;
 
     const { accent, backgroundColor } = getNoteColorStyle(note.color, darkMode);
@@ -31,17 +31,6 @@ const Noteitem = (props) => {
                 }
             }
         });
-    };
-
-    const handlePin = async (e) => {
-        e.stopPropagation();
-        const updated = await togglePin(note._id);
-        if (updated) {
-            props.showAlert(
-                updated.isPinned ? "Note pinned to top" : "Note unpinned",
-                "success"
-            );
-        }
     };
 
     const handleCopy = (e) => {
@@ -70,35 +59,34 @@ const Noteitem = (props) => {
                 }}
             >
                 <div className="card-body p-3 p-md-4 d-flex flex-column">
-                    {/* Header with title, pin & tag */}
+                    {/* Header with title */}
                     <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
                         <h5 className="card-title fw-bold mb-0 flex-grow-1" style={{ color: accent }}>
                             {note.title}
                         </h5>
-                        <button
-                            type="button"
-                            className={`btn btn-sm pin-icon-btn ${note.isPinned ? 'pinned' : ''}`}
-                            onClick={handlePin}
-                            title={note.isPinned ? "Unpin note" : "Pin note"}
-                        >
-                            <i className="fas fa-thumbtack"></i>
-                        </button>
                     </div>
 
-                    {note.tag && (
-                        <div className="mb-2">
-                            <span
-                                className="badge rounded-pill"
-                                style={{
-                                    backgroundColor: `${accent}20`,
-                                    color: accent,
-                                    border: `1px solid ${accent}40`,
-                                    fontWeight: "600",
-                                    fontSize: "0.72rem"
-                                }}
-                            >
-                                <i className="fas fa-tag me-1"></i>{note.tag}
-                            </span>
+                    {(note.tag || note.isPinned) && (
+                        <div className="d-flex align-items-center gap-2 flex-wrap mb-2">
+                            {note.isPinned && (
+                                <span className="badge rounded-pill bg-warning text-dark" style={{ fontSize: "0.7rem" }}>
+                                    <i className="fas fa-thumbtack me-1"></i>Pinned
+                                </span>
+                            )}
+                            {note.tag && (
+                                <span
+                                    className="badge rounded-pill"
+                                    style={{
+                                        backgroundColor: `${accent}20`,
+                                        color: accent,
+                                        border: `1px solid ${accent}40`,
+                                        fontWeight: "600",
+                                        fontSize: "0.72rem"
+                                    }}
+                                >
+                                    <i className="fas fa-tag me-1"></i>{note.tag}
+                                </span>
+                            )}
                         </div>
                     )}
 
