@@ -214,8 +214,10 @@ const About = () => {
         }
 
         .stat-card {
-          background: #f8f9fa;
+          background: var(--bg-card);
+          border: 1px solid var(--border-subtle);
           border-radius: 15px;
+          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
           transition: all 0.3s ease;
         }
 

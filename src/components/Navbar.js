@@ -71,7 +71,7 @@ const Navbar = () => {
             <nav className="navbar navbar-expand-lg navbar-dark" style={{
     background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
     boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
-    marginBottom: "28px"
+    marginBottom: "18px"
 }}>
                 <div className="container-fluid">
                     <Link className="navbar-brand fw-bold d-flex align-items-center brand-text" to="/">

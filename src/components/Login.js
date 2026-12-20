@@ -221,19 +221,19 @@ const Login = (props) => {
                 }
 
                 .auth-footer-text { font-size: 0.8rem; }
-                                  @media (max-width: 480px) {
-    .auth-container { padding: 0 12px; }
-    .auth-card-body { padding: 1.5rem 1.25rem; }
-    .icon-box { width: 64px; height: 64px; font-size: 30px; margin-bottom: 12px !important; }
-    .auth-title { font-size: 1.45rem; }
-    .auth-subtitle { font-size: 1.0rem; }
-    .auth-label { font-size: .99rem; }
-    .auth-input { padding: 0.6rem 0.85rem; font-size: 0.97rem; }
-    .auth-submit-btn { padding: 0.65rem 1rem; font-size: 0.95rem; }
-    .auth-divider { margin: 16px 0; }
-    .auth-footer-text { font-size: 0.78rem; }
-    .mb-3 { margin-bottom: 0.9rem !important; }
-    .mb-4 { margin-bottom: 1.1rem !important; }
+                                  @media (max-width: 576px) {
+    .auth-container { padding: 0 8px; }
+    .auth-card-body { padding: 1.2rem 1rem; }
+    .icon-box { width: 52px; height: 52px; font-size: 24px; margin-bottom: 10px !important; }
+    .auth-title { font-size: 1.3rem; margin-bottom: 2px !important; }
+    .auth-subtitle { font-size: 0.88rem; margin-bottom: 10px !important; }
+    .auth-label { font-size: 0.88rem; margin-bottom: 0.3rem; }
+    .auth-input { padding: 0.5rem 0.75rem; font-size: 0.92rem; }
+    .auth-submit-btn { padding: 0.58rem 0.9rem; font-size: 0.92rem; }
+    .auth-divider { margin: 14px 0; }
+    .auth-footer-text { font-size: 0.75rem; }
+    .mb-3 { margin-bottom: 0.7rem !important; }
+    .mb-4 { margin-bottom: 0.85rem !important; }
 }
     
                 

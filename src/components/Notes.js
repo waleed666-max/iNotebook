@@ -339,182 +339,181 @@ const Notes = (props) => {
             </div>
 
             {/* Your Notes Section */}
-            <div className="container my-4">
-                <div className="card border-0 shadow-sm">
-                    <div className="card-body p-3 p-md-4">
-                        {/* Header & Controls */}
-                        <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-                            <div className="d-flex align-items-center">
-                                <div className="icon-box me-3" style={{
-                                    background: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
-                                    borderRadius: "12px",
-                                    padding: "11px 13px",
-                                    color: "white"
-                                }}>
-                                    <i className="fas fa-sticky-note" style={{ fontSize: "22px" }}></i>
-                                </div>
-                                <div>
-                                    <h3 className="mb-0 fw-bold" style={{
-                                        background: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
-                                        WebkitBackgroundClip: "text",
-                                        WebkitTextFillColor: "transparent"
-                                    }}>
-                                        Your Notes ({filteredNotes.length})
-                                    </h3>
-                                    <small className="text-muted">
-                                        {notes.filter((n) => n.isPinned).length} pinned · {notes.length} total
-                                    </small>
-                                </div>
-                            </div>
+            <div className="container my-4 pb-4">
+                {/* Header & Controls */}
+                <div className="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-3">
+                    <div className="d-flex align-items-center">
+                        <div className="icon-box me-3" style={{
+                            background: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
+                            borderRadius: "12px",
+                            padding: "10px 12px",
+                            color: "white",
+                            boxShadow: "0 4px 12px rgba(245, 87, 108, 0.25)"
+                        }}>
+                            <i className="fas fa-sticky-note" style={{ fontSize: "20px" }}></i>
+                        </div>
+                        <div>
+                            <h3 className="mb-0 fw-bold" style={{
+                                background: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
+                                WebkitBackgroundClip: "text",
+                                WebkitTextFillColor: "transparent"
+                            }}>
+                                Your Notes ({filteredNotes.length})
+                            </h3>
+                            <small className="text-muted">
+                                {notes.filter((n) => n.isPinned).length} pinned · {notes.length} total
+                            </small>
+                        </div>
+                    </div>
 
-                            {/* Search, Sort & View Toggle */}
-                            <div className="d-flex flex-wrap align-items-center gap-2 notes-toolbar">
-                                <div className="input-group input-group-sm" style={{ minWidth: "210px", maxWidth: "260px" }}>
-                                    <span className="input-group-text bg-transparent">
-                                        <i className="fas fa-search text-muted"></i>
-                                    </span>
-                                    <input
-                                        type="text"
-                                        className="form-control"
-                                        placeholder="Search notes..."
-                                        value={searchQuery}
-                                        onChange={(e) => setSearchQuery(e.target.value)}
-                                    />
-                                    {searchQuery && (
-                                        <button
-                                            className="btn btn-outline-secondary"
-                                            type="button"
-                                            onClick={() => setSearchQuery("")}
-                                            title="Clear search"
-                                        >
-                                            <i className="fas fa-times"></i>
-                                        </button>
-                                    )}
-                                </div>
-
-                                <select
-                                    className="form-select form-select-sm"
-                                    style={{ width: "auto" }}
-                                    value={sortBy}
-                                    onChange={(e) => setSortBy(e.target.value)}
-                                    aria-label="Sort notes"
+                    {/* Search, Sort & View Toggle */}
+                    <div className="notes-toolbar d-flex flex-wrap align-items-center gap-2">
+                        <div className="input-group input-group-sm notes-search-group">
+                            <span className="input-group-text">
+                                <i className="fas fa-search text-muted"></i>
+                            </span>
+                            <input
+                                type="text"
+                                className="form-control"
+                                placeholder="Search notes..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                            />
+                            {searchQuery && (
+                                <button
+                                    className="btn btn-outline-secondary"
+                                    type="button"
+                                    onClick={() => setSearchQuery("")}
+                                    title="Clear search"
                                 >
-                                    <option value="newest">Newest First</option>
-                                    <option value="oldest">Oldest First</option>
-                                    <option value="title">Title (A-Z)</option>
-                                </select>
-
-                                <div className="btn-group btn-group-sm" role="group" aria-label="View toggle">
-                                    <button
-                                        type="button"
-                                        className={`btn ${viewMode === "grid" ? "btn-primary" : "btn-outline-secondary"}`}
-                                        onClick={() => setViewMode("grid")}
-                                        title="Grid View"
-                                    >
-                                        <i className="fas fa-th-large"></i>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className={`btn ${viewMode === "list" ? "btn-primary" : "btn-outline-secondary"}`}
-                                        onClick={() => setViewMode("list")}
-                                        title="List View"
-                                    >
-                                        <i className="fas fa-list"></i>
-                                    </button>
-                                </div>
-                            </div>
+                                    <i className="fas fa-times"></i>
+                                </button>
+                            )}
                         </div>
 
-                        {/* Tag Filter Pills */}
-                        {availableTags.length > 1 && (
-                            <div className="d-flex flex-wrap gap-2 mb-4">
-                                {availableTags.map((tag) => (
-                                    <button
-                                        key={tag}
-                                        type="button"
-                                        className={`btn btn-sm rounded-pill px-3 ${selectedTag === tag ? 'btn-primary fw-semibold' : 'btn-outline-secondary'}`}
-                                        onClick={() => setSelectedTag(tag)}
-                                    >
-                                        {tag === "All" ? "All Notes" : `#${tag}`}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
+                        <div className="d-flex align-items-center gap-2 notes-actions-row">
+                            <select
+                                className="form-select form-select-sm flex-grow-1"
+                                style={{ width: "auto" }}
+                                value={sortBy}
+                                onChange={(e) => setSortBy(e.target.value)}
+                                aria-label="Sort notes"
+                            >
+                                <option value="newest">Newest First</option>
+                                <option value="oldest">Oldest First</option>
+                                <option value="title">Title (A-Z)</option>
+                            </select>
 
-                        {/* Loading Skeletons */}
-                        {loadingNotes ? (
-                            <div className="row g-4">
-                                {[1, 2, 3].map((idx) => (
-                                    <div key={idx} className="col-md-6 col-lg-4">
-                                        <div className="card border-0 shadow-sm p-4">
-                                            <div className="skeleton-shimmer mb-3" style={{ height: "24px", width: "65%" }}></div>
-                                            <div className="skeleton-shimmer mb-2" style={{ height: "14px", width: "100%" }}></div>
-                                            <div className="skeleton-shimmer mb-2" style={{ height: "14px", width: "90%" }}></div>
-                                            <div className="skeleton-shimmer mb-4" style={{ height: "14px", width: "50%" }}></div>
-                                            <div className="skeleton-shimmer" style={{ height: "20px", width: "40%" }}></div>
-                                        </div>
-                                    </div>
-                                ))}
+                            <div className="btn-group btn-group-sm" role="group" aria-label="View toggle">
+                                <button
+                                    type="button"
+                                    className={`btn ${viewMode === "grid" ? "btn-primary" : "btn-outline-secondary"}`}
+                                    onClick={() => setViewMode("grid")}
+                                    title="Grid View"
+                                >
+                                    <i className="fas fa-th-large"></i>
+                                </button>
+                                <button
+                                    type="button"
+                                    className={`btn ${viewMode === "list" ? "btn-primary" : "btn-outline-secondary"}`}
+                                    onClick={() => setViewMode("list")}
+                                    title="List View"
+                                >
+                                    <i className="fas fa-list"></i>
+                                </button>
                             </div>
-                        ) : filteredNotes.length === 0 ? (
-                            <div className="text-center py-5">
-                                <i className="fas fa-inbox fa-4x mb-3 text-muted opacity-50"></i>
-                                <h4 className="text-muted">
-                                    {notes.length === 0 ? "No notes yet!" : "No matching notes found"}
-                                </h4>
-                                <p className="text-muted mb-0">
-                                    {notes.length === 0
-                                        ? "Click 'Take a new note...' above to create your first note."
-                                        : "Try adjusting your search or tag filter."}
-                                </p>
-                            </div>
-                        ) : (
-                            <>
-                                {pinnedNotes.length > 0 && (
-                                    <div className="mb-4">
-                                        <h6 className="text-uppercase text-muted fw-bold small mb-3">
-                                            <i className="fas fa-thumbtack text-warning me-2"></i>Pinned
-                                        </h6>
-                                        <div className="row g-4">
-                                            {pinnedNotes.map((n) => (
-                                                <Noteitem
-                                                    key={n._id}
-                                                    updateNote={updateNote}
-                                                    viewNote={viewNote}
-                                                    showAlert={props.showAlert}
-                                                    note={n}
-                                                    viewMode={viewMode}
-                                                />
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-
-                                {otherNotes.length > 0 && (
-                                    <div>
-                                        {pinnedNotes.length > 0 && (
-                                            <h6 className="text-uppercase text-muted fw-bold small mb-3">
-                                                <i className="fas fa-layer-group me-2"></i>Others
-                                            </h6>
-                                        )}
-                                        <div className="row g-4">
-                                            {otherNotes.map((n) => (
-                                                <Noteitem
-                                                    key={n._id}
-                                                    updateNote={updateNote}
-                                                    viewNote={viewNote}
-                                                    showAlert={props.showAlert}
-                                                    note={n}
-                                                    viewMode={viewMode}
-                                                />
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-                            </>
-                        )}
+                        </div>
                     </div>
                 </div>
+
+                {/* Tag Filter Pills */}
+                {availableTags.length > 1 && (
+                    <div className="tag-filter-strip d-flex flex-nowrap flex-md-wrap gap-2 mb-4 pb-1">
+                        {availableTags.map((tag) => (
+                            <button
+                                key={tag}
+                                type="button"
+                                className={`btn btn-sm rounded-pill px-3 text-nowrap ${selectedTag === tag ? 'btn-primary fw-semibold shadow-sm' : 'btn-outline-secondary'}`}
+                                onClick={() => setSelectedTag(tag)}
+                            >
+                                {tag === "All" ? "All Notes" : `#${tag}`}
+                            </button>
+                        ))}
+                    </div>
+                )}
+
+                {/* Loading Skeletons */}
+                {loadingNotes ? (
+                    <div className="row g-3 g-md-4">
+                        {[1, 2, 3].map((idx) => (
+                            <div key={idx} className="col-md-6 col-lg-4">
+                                <div className="card border-0 shadow-sm p-4" style={{ borderRadius: "14px" }}>
+                                    <div className="skeleton-shimmer mb-3" style={{ height: "24px", width: "65%" }}></div>
+                                    <div className="skeleton-shimmer mb-2" style={{ height: "14px", width: "100%" }}></div>
+                                    <div className="skeleton-shimmer mb-2" style={{ height: "14px", width: "90%" }}></div>
+                                    <div className="skeleton-shimmer mb-4" style={{ height: "14px", width: "50%" }}></div>
+                                    <div className="skeleton-shimmer" style={{ height: "20px", width: "40%" }}></div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                ) : filteredNotes.length === 0 ? (
+                    <div className="card border-0 shadow-sm text-center py-5 px-3" style={{ borderRadius: "16px" }}>
+                        <i className="fas fa-inbox fa-4x mb-3 text-muted opacity-50"></i>
+                        <h4 className="text-muted">
+                            {notes.length === 0 ? "No notes yet!" : "No matching notes found"}
+                        </h4>
+                        <p className="text-muted mb-0">
+                            {notes.length === 0
+                                ? "Click 'Take a new note...' above to create your first note."
+                                : "Try adjusting your search or tag filter."}
+                        </p>
+                    </div>
+                ) : (
+                    <>
+                        {pinnedNotes.length > 0 && (
+                            <div className="mb-4">
+                                <h6 className="text-uppercase text-muted fw-bold small mb-3">
+                                    <i className="fas fa-thumbtack text-warning me-2"></i>Pinned
+                                </h6>
+                                <div className="row g-3 g-md-4">
+                                    {pinnedNotes.map((n) => (
+                                        <Noteitem
+                                            key={n._id}
+                                            updateNote={updateNote}
+                                            viewNote={viewNote}
+                                            showAlert={props.showAlert}
+                                            note={n}
+                                            viewMode={viewMode}
+                                        />
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {otherNotes.length > 0 && (
+                            <div>
+                                {pinnedNotes.length > 0 && (
+                                    <h6 className="text-uppercase text-muted fw-bold small mb-3">
+                                        <i className="fas fa-layer-group me-2"></i>Others
+                                    </h6>
+                                )}
+                                <div className="row g-3 g-md-4">
+                                    {otherNotes.map((n) => (
+                                        <Noteitem
+                                            key={n._id}
+                                            updateNote={updateNote}
+                                            viewNote={viewNote}
+                                            showAlert={props.showAlert}
+                                            note={n}
+                                            viewMode={viewMode}
+                                        />
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </>
+                )}
             </div>
 
             <style>{`
@@ -537,9 +536,21 @@ const Notes = (props) => {
                     border-color: #1e293b;
                     box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.35);
                 }
+                .notes-search-group {
+                    min-width: 210px;
+                    max-width: 260px;
+                }
+                .tag-filter-strip {
+                    overflow-x: auto;
+                    scrollbar-width: none;
+                }
+                .tag-filter-strip::-webkit-scrollbar {
+                    display: none;
+                }
                 @media (max-width: 576px) {
                     .notes-toolbar { width: 100%; }
-                    .notes-toolbar .input-group { max-width: 100% !important; flex: 1 1 100%; }
+                    .notes-search-group { max-width: 100% !important; width: 100%; }
+                    .notes-actions-row { width: 100%; }
                 }
             `}</style>
         </>

@@ -8,6 +8,7 @@ const Signup = (props) => {
     const [credential, setCredential] = useState({ name: "", email: "", password: "", cpassword: "" });
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
@@ -122,19 +123,31 @@ const Signup = (props) => {
                             </div>
                         </div>
 
-                        <div className="mb-4">
+                        <div className="mb-3 mb-sm-4">
                             <label htmlFor="cpassword" className="form-label fw-semibold auth-label">
                                 <i className="fas fa-check-circle me-2 text-warning"></i>Confirm Password
                             </label>
-                            <input
-                                type={showPassword ? "text" : "password"}
-                                className="form-control auth-input"
-                                id="cpassword"
-                                name='cpassword'
-                                onChange={onChange}
-                                minLength={5}
-                                required
-                            />
+                            <div className="input-group">
+                                <input
+                                    type={showConfirmPassword ? "text" : "password"}
+                                    className="form-control auth-input"
+                                    id="cpassword"
+                                    name='cpassword'
+                                    onChange={onChange}
+                                    minLength={5}
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    className="btn btn-outline-secondary"
+                                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                    tabIndex="-1"
+                                    title={showConfirmPassword ? "Hide password" : "Show password"}
+                                    style={{ borderRadius: "0 10px 10px 0" }}
+                                >
+                                    <i className={`fas ${showConfirmPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                                </button>
+                            </div>
                         </div>
 
                         <button
@@ -255,19 +268,19 @@ const Signup = (props) => {
 
                 .auth-footer-text { font-size: 0.8rem; }
 
-             @media (max-width: 480px) {
-    .auth-container {  padding: 0 12px; }
-    .auth-card-body { padding: 1.35rem 1.15rem; }
-    .icon-box { width: 64px; height: 64px; font-size: 30px; margin-bottom: 12px !important; }
-    .auth-title { font-size: 1.45rem; }
-    .auth-subtitle { font-size: 1.0rem; }
-    .auth-label { font-size: .99rem; }
-    .auth-input { padding: 0.6rem 0.85rem; font-size: 0.97rem; }
-    .auth-submit-btn { padding: 0.65rem 1rem; font-size: 0.95rem; }
-    .auth-divider { margin: 16px 0; }
-    .auth-footer-text { font-size: 0.78rem; }
-    .mb-3 { margin-bottom: 0.85rem !important; }
-    .mb-4 { margin-bottom: 1.05rem !important; }
+             @media (max-width: 576px) {
+    .auth-container { padding: 0 8px; }
+    .auth-card-body { padding: 1.1rem 1rem; }
+    .icon-box { width: 48px; height: 48px; font-size: 22px; margin-bottom: 8px !important; }
+    .auth-title { font-size: 1.25rem; margin-bottom: 2px !important; }
+    .auth-subtitle { font-size: 0.85rem; margin-bottom: 8px !important; }
+    .auth-label { font-size: 0.85rem; margin-bottom: 0.25rem; }
+    .auth-input { padding: 0.48rem 0.75rem; font-size: 0.92rem; }
+    .auth-submit-btn { padding: 0.55rem 0.9rem; font-size: 0.9rem; }
+    .auth-divider { margin: 12px 0; }
+    .auth-footer-text { font-size: 0.72rem; }
+    .mb-3 { margin-bottom: 0.65rem !important; }
+    .mb-4 { margin-bottom: 0.75rem !important; }
 }
             `}</style>
         </div>

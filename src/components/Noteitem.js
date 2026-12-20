@@ -60,9 +60,10 @@ const Noteitem = (props) => {
     return (
         <div className={viewMode === "list" ? "col-12" : "col-md-6 col-lg-4"}>
             <div
-                className="card note-card border-0 shadow-sm h-100"
+                className="card note-card h-100"
                 onClick={() => viewNote && viewNote(note)}
                 style={{
+                    border: "1px solid var(--border-subtle)",
                     borderLeft: `4px solid ${accent}`,
                     backgroundColor,
                     transition: "all 0.25s ease"
@@ -150,10 +151,17 @@ const Noteitem = (props) => {
                 .note-card {
                     cursor: pointer;
                     border-radius: 14px;
+                    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+                }
+                [data-bs-theme="dark"] .note-card {
+                    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
                 }
                 .note-card:hover {
                     transform: translateY(-5px);
-                    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12) !important;
+                    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14) !important;
+                }
+                [data-bs-theme="dark"] .note-card:hover {
+                    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5) !important;
                 }
                 .pin-icon-btn {
                     border: none;
