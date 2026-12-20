@@ -1,37 +1,47 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import noteContext from "../context/notes/noteContext";
 
-const Signup = (props) =>{
+const Signup = (props) => {
     const host = process.env.REACT_APP_API_URL || "http://localhost:5000";
-    const [credential, setCredential] = useState({name:"", email: "", password:"", cpassword:""});
+    const { getUser } = useContext(noteContext);
+    const [credential, setCredential] = useState({ name: "", email: "", password: "", cpassword: "" });
+    const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
     const navigate = useNavigate();
 
-    const handleSubmit = async (e)=>{
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        const {name, email, password, cpassword} = credential;
-        if(password !== cpassword){
-    props.showAlert("Password and Confirm Password must be same", "danger");
-    return;
-}
-        const response= await fetch(`${host}/api/auth/createuser`,{
-            method:'POST',
-            headers:{
-                'Content-Type':'application/json',
-            },
-            body: JSON.stringify({name, email, password})
-        });
-        const json = await response.json()
-        console.log(json);
+        const { name, email, password, cpassword } = credential;
+        if (password !== cpassword) {
+            props.showAlert("Password and Confirm Password must be same", "danger");
+            return;
+        }
+        setLoading(true);
+        try {
+            const response = await fetch(`${host}/api/auth/createuser`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ name, email, password })
+            });
+            const json = await response.json();
 
-        if (json.success === true){
-            localStorage.setItem('token', json.authToken);
-            navigate("/");
-            props.showAlert("Account Created Successfully", "success");
+            if (json.success === true) {
+                localStorage.setItem('token', json.authToken);
+                await getUser();
+                navigate("/");
+                props.showAlert("Account Created Successfully", "success");
+            } else {
+                props.showAlert(json.error || "Unable to create account", "danger");
+            }
+        } catch (error) {
+            props.showAlert("Unable to connect to server. Please try again.", "danger");
+        } finally {
+            setLoading(false);
         }
-        else{
-            props.showAlert(json.error, "danger");
-        }
-    }
+    };
 
     const onChange=(e)=> {
         setCredential({...credential, [e.target.name]: e.target.value})
@@ -90,15 +100,26 @@ const Signup = (props) =>{
                             <label htmlFor="password" className="form-label fw-semibold auth-label">
                                 <i className="fas fa-lock me-2 text-success"></i>Password
                             </label>
-                            <input
-                                type="password"
-                                className="form-control auth-input"
-                                id="password"
-                                name='password'
-                                onChange={onChange}
-                                minLength={5}
-                                required
-                            />
+                            <div className="input-group">
+                                <input
+                                    type={showPassword ? "text" : "password"}
+                                    className="form-control auth-input"
+                                    id="password"
+                                    name='password'
+                                    onChange={onChange}
+                                    minLength={5}
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    className="btn btn-outline-secondary"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    tabIndex="-1"
+                                    style={{ borderRadius: "0 10px 10px 0" }}
+                                >
+                                    <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                                </button>
+                            </div>
                         </div>
 
                         <div className="mb-4">
@@ -106,7 +127,7 @@ const Signup = (props) =>{
                                 <i className="fas fa-check-circle me-2 text-warning"></i>Confirm Password
                             </label>
                             <input
-                                type="password"
+                                type={showPassword ? "text" : "password"}
                                 className="form-control auth-input"
                                 id="cpassword"
                                 name='cpassword'
@@ -118,6 +139,7 @@ const Signup = (props) =>{
 
                         <button
                             type="submit"
+                            disabled={loading}
                             className="btn w-100 fw-bold signup-btn auth-submit-btn"
                             style={{
                                 background: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
@@ -125,7 +147,16 @@ const Signup = (props) =>{
                                 color: "white"
                             }}
                         >
-                            <i className="fas fa-rocket me-2"></i>Create Account
+                            {loading ? (
+                                <>
+                                    <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                    Creating Account...
+                                </>
+                            ) : (
+                                <>
+                                    <i className="fas fa-rocket me-2"></i>Create Account
+                                </>
+                            )}
                         </button>
                     </form>
 

@@ -1,115 +1,184 @@
-import React, {useContext} from 'react';
+import React, { useContext } from 'react';
+import Swal from 'sweetalert2';
 import noteContext from "../context/notes/noteContext";
+import { getNoteColorStyle } from "../utils/noteColors";
 
 const Noteitem = (props) => {
     const context = useContext(noteContext);
-    const { deleteNote } = context;
-    const { note, updateNote } = props;
+    const { deleteNote, togglePin, darkMode } = context;
+    const { note, updateNote, viewNote, viewMode = "grid" } = props;
+
+    const { accent, backgroundColor } = getNoteColorStyle(note.color, darkMode);
+
+    const handleDelete = (e) => {
+        e.stopPropagation();
+        Swal.fire({
+            title: 'Delete this note?',
+            text: `"${note.title}" will be permanently removed.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#e74c3c',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Yes, delete it',
+            cancelButtonText: 'Cancel'
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                const ok = await deleteNote(note._id);
+                if (ok) {
+                    props.showAlert("Note Deleted Successfully", "success");
+                } else {
+                    props.showAlert("Failed to delete note", "danger");
+                }
+            }
+        });
+    };
+
+    const handlePin = async (e) => {
+        e.stopPropagation();
+        const updated = await togglePin(note._id);
+        if (updated) {
+            props.showAlert(
+                updated.isPinned ? "Note pinned to top" : "Note unpinned",
+                "success"
+            );
+        }
+    };
+
+    const handleCopy = (e) => {
+        e.stopPropagation();
+        const text = `${note.title}\n\n${note.description}`;
+        navigator.clipboard.writeText(text);
+        props.showAlert("Note copied to clipboard", "success");
+    };
+
+    const displayDate = new Date(note.updatedAt || note.date).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+    });
 
     return (
-        <div className='col-md-4'>
-            <div className="card note-card border-0 shadow-sm h-100" style={{ 
-                borderLeft: "4px solid #667eea",
-                transition: "all 0.3s ease"
-            }}>
-                <div className="card-body p-4">
-                    {/* Header with tag */}
-                    <div className="d-flex justify-content-between align-items-start mb-3">
-                        <h5 className="card-title fw-bold mb-0" style={{ color: "#667eea" }}>
+        <div className={viewMode === "list" ? "col-12" : "col-md-6 col-lg-4"}>
+            <div
+                className="card note-card border-0 shadow-sm h-100"
+                onClick={() => viewNote && viewNote(note)}
+                style={{
+                    borderLeft: `4px solid ${accent}`,
+                    backgroundColor,
+                    transition: "all 0.25s ease"
+                }}
+            >
+                <div className="card-body p-3 p-md-4 d-flex flex-column">
+                    {/* Header with title, pin & tag */}
+                    <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <h5 className="card-title fw-bold mb-0 flex-grow-1" style={{ color: accent }}>
                             {note.title}
                         </h5>
-                        {note.tag && (
-                            <span className="badge" style={{
-                                background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-                                color: "white"
-                            }}>
-                                <i className="fas fa-tag me-1"></i>{note.tag}
-                            </span>
-                        )}
+                        <button
+                            type="button"
+                            className={`btn btn-sm pin-icon-btn ${note.isPinned ? 'pinned' : ''}`}
+                            onClick={handlePin}
+                            title={note.isPinned ? "Unpin note" : "Pin note"}
+                        >
+                            <i className="fas fa-thumbtack"></i>
+                        </button>
                     </div>
 
+                    {note.tag && (
+                        <div className="mb-2">
+                            <span
+                                className="badge rounded-pill"
+                                style={{
+                                    backgroundColor: `${accent}20`,
+                                    color: accent,
+                                    border: `1px solid ${accent}40`,
+                                    fontWeight: "600",
+                                    fontSize: "0.72rem"
+                                }}
+                            >
+                                <i className="fas fa-tag me-1"></i>{note.tag}
+                            </span>
+                        </div>
+                    )}
+
                     {/* Description */}
-                    <p className="card-text text-muted" style={{ 
-                        minHeight: "60px",
-                        fontSize: "0.95rem"
-                    }}>
+                    <p
+                        className={`card-text text-muted mb-3 flex-grow-1 ${viewMode === "list" ? "line-clamp-2" : "line-clamp-3"}`}
+                        style={{ fontSize: "0.93rem", whiteSpace: "pre-line" }}
+                    >
                         {note.description}
                     </p>
 
-                    {/* Action buttons */}
-                    <div className="d-flex gap-2 mt-3">
-                        <button 
-                            className="btn btn-sm flex-fill action-btn edit-btn"
-                            onClick={() => { updateNote(note) }}
-                            style={{
-                                background: "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
-                                border: "none",
-                                color: "white",
-                                fontWeight: "500"
-                            }}
-                        >
-                            <i className="far fa-edit me-1"></i>Edit
-                        </button>
-                        <button 
-                            className="btn btn-sm flex-fill action-btn delete-btn"
-                            onClick={() => { 
-                                deleteNote(note._id); 
-                                props.showAlert("Note Deleted Successfully", "success");
-                            }}
-                            style={{
-                                background: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
-                                border: "none",
-                                color: "white",
-                                fontWeight: "500"
-                            }}
-                        >
-                            <i className="far fa-trash-alt me-1"></i>Delete
-                        </button>
-                    </div>
-                </div>
+                    {/* Footer & Action buttons */}
+                    <div className="d-flex justify-content-between align-items-center pt-2 border-top" style={{ borderColor: "var(--border-subtle)" }}>
+                        <small className="text-muted" style={{ fontSize: "0.78rem" }}>
+                            <i className="far fa-clock me-1"></i>
+                            {displayDate}
+                        </small>
 
-                
-                <div className="card-footer bg-transparent border-0 p-3 pt-0">
-                    <small className="text-muted">
-                        <i className="far fa-clock me-1"></i>
-                        {new Date(note.date).toLocaleDateString('en-US', { 
-                            month: 'short', 
-                            day: 'numeric', 
-                            year: 'numeric' 
-                        })}
-                    </small>
+                        <div className="d-flex gap-1">
+                            <button
+                                type="button"
+                                className="btn btn-sm note-icon-action"
+                                onClick={handleCopy}
+                                title="Copy note"
+                            >
+                                <i className="far fa-copy text-secondary"></i>
+                            </button>
+                            <button
+                                type="button"
+                                className="btn btn-sm note-icon-action"
+                                onClick={(e) => { e.stopPropagation(); updateNote(note); }}
+                                title="Edit note"
+                            >
+                                <i className="far fa-edit text-primary"></i>
+                            </button>
+                            <button
+                                type="button"
+                                className="btn btn-sm note-icon-action"
+                                onClick={handleDelete}
+                                title="Delete note"
+                            >
+                                <i className="far fa-trash-alt text-danger"></i>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            {/* CSS */}
             <style>{`
                 .note-card {
                     cursor: pointer;
+                    border-radius: 14px;
                 }
-
                 .note-card:hover {
-                    transform: translateY(-8px);
-                    box-shadow: 0 15px 35px rgba(0,0,0,0.15) !important;
+                    transform: translateY(-5px);
+                    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12) !important;
                 }
-
-                .action-btn {
-                    transition: all 0.3s ease;
+                .pin-icon-btn {
+                    border: none;
+                    background: transparent;
+                    color: #94a3b8;
+                    padding: 2px 6px;
                     border-radius: 8px;
+                    transition: all 0.2s ease;
                 }
-
-                .action-btn:hover {
-                    transform: translateY(-2px);
-                    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                .pin-icon-btn:hover {
+                    background: rgba(245, 158, 11, 0.15);
+                    color: #f59e0b;
                 }
-
-                .edit-btn:hover {
-                    box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4) !important;
+                .pin-icon-btn.pinned {
+                    color: #f59e0b;
+                    transform: rotate(35deg);
                 }
-
-                .delete-btn:hover {
-                    box-shadow: 0 5px 15px rgba(240, 147, 251, 0.4) !important;
+                .note-icon-action {
+                    border-radius: 8px;
+                    padding: 4px 8px;
+                    transition: background-color 0.2s ease;
                 }
-
+                .note-icon-action:hover {
+                    background-color: rgba(102, 126, 234, 0.12);
+                }
                 .card-title {
                     overflow: hidden;
                     text-overflow: ellipsis;
@@ -117,8 +186,14 @@ const Noteitem = (props) => {
                     -webkit-line-clamp: 2;
                     -webkit-box-orient: vertical;
                 }
-
-                .card-text {
+                .line-clamp-2 {
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+                }
+                .line-clamp-3 {
                     overflow: hidden;
                     text-overflow: ellipsis;
                     display: -webkit-box;
@@ -127,7 +202,7 @@ const Noteitem = (props) => {
                 }
             `}</style>
         </div>
-    )
-}
+    );
+};
 
-export default Noteitem
+export default Noteitem;

@@ -1,27 +1,35 @@
 const mongoose = require('mongoose');
-const {Schema} = mongoose;
+const { Schema } = mongoose;
+
 const NotesSchema = new Schema({
-  user:{
+  user: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'user'
   },
-  title:{
+  title: {
     type: String,
     required: true
   },
-  description:{
+  description: {
     type: String,
     required: true,
- 
   },
-   tag:{
+  tag: {
     type: String,
     default: "General"
-    
   },
-    date:{
+  color: {
+    type: String,
+    default: "default"
+  },
+  isPinned: {
+    type: Boolean,
+    default: false
+  },
+  date: {
     type: Date,
     default: Date.now
-    },
-});
-module.exports = mongoose.model('notes', NotesSchema); 
+  },
+}, { timestamps: true });
+
+module.exports = mongoose.model('notes', NotesSchema);

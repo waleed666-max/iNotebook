@@ -1,32 +1,42 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import noteContext from "../context/notes/noteContext";
 
 const Login = (props) => {
     const host = process.env.REACT_APP_API_URL || "http://localhost:5000";
+    const { getUser } = useContext(noteContext);
 
-    const [credential, setCredential] = useState({email: "", password:""});
+    const [credential, setCredential] = useState({ email: "", password: "" });
+    const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
     const navigate = useNavigate();
 
-    const handleSubmit = async (e)=>{
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        const response= await fetch(`${host}/api/auth/login`,{
-            method:'POST',
-            headers:{
-                'Content-Type':'application/json',
-            },
-            body: JSON.stringify({email: credential.email, password: credential.password})
-        });
-        const json = await response.json()
-        console.log(json);
-        if (json.success){
-            localStorage.setItem('token', json.authToken);
-            props.showAlert("Logged in Successfully", "success");
-            navigate("/");
+        setLoading(true);
+        try {
+            const response = await fetch(`${host}/api/auth/login`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ email: credential.email, password: credential.password })
+            });
+            const json = await response.json();
+            if (json.success) {
+                localStorage.setItem('token', json.authToken);
+                await getUser();
+                props.showAlert("Logged in Successfully", "success");
+                navigate("/");
+            } else {
+                props.showAlert(json.error || "Invalid credentials", "danger");
+            }
+        } catch (error) {
+            props.showAlert("Unable to connect to server. Please try again.", "danger");
+        } finally {
+            setLoading(false);
         }
-        else{
-           props.showAlert(json.error, "danger");
-        }
-    }
+    };
 
     const onChange=(e)=> {
         setCredential({...credential, [e.target.name]: e.target.value})
@@ -72,18 +82,32 @@ const Login = (props) => {
                             <label htmlFor="password" className="form-label fw-semibold auth-label">
                                 <i className="fas fa-lock me-2 text-success"></i>Password
                             </label>
-                            <input
-                                type="password"
-                                className="form-control auth-input"
-                                id="password"
-                                value={credential.password}
-                                name="password"
-                                onChange={onChange}
-                            />
+                            <div className="input-group">
+                                <input
+                                    type={showPassword ? "text" : "password"}
+                                    className="form-control auth-input"
+                                    id="password"
+                                    value={credential.password}
+                                    name="password"
+                                    onChange={onChange}
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    className="btn btn-outline-secondary"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    tabIndex="-1"
+                                    title={showPassword ? "Hide password" : "Show password"}
+                                    style={{ borderRadius: "0 10px 10px 0" }}
+                                >
+                                    <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                                </button>
+                            </div>
                         </div>
 
                         <button
                             type="submit"
+                            disabled={loading}
                             className="btn w-100 fw-bold mb-1 login-btn auth-submit-btn"
                             style={{
                                 background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
@@ -91,7 +115,16 @@ const Login = (props) => {
                                 color: "white"
                             }}
                         >
-                            <i className="fas fa-sign-in-alt me-2"></i>Login
+                            {loading ? (
+                                <>
+                                    <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                    Logging in...
+                                </>
+                            ) : (
+                                <>
+                                    <i className="fas fa-sign-in-alt me-2"></i>Login
+                                </>
+                            )}
                         </button>
                     </form>
 

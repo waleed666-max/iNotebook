@@ -1,10 +1,19 @@
-import React from 'react'
-import{ Link, useLocation }from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import React, { useContext, useEffect } from 'react';
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Swal from 'sweetalert2';
+import noteContext from "../context/notes/noteContext";
 
 const Navbar = () => {
     const navigate = useNavigate();
+    const location = useLocation();
+    const { user, getUser, clearUser, darkMode, toggleDarkMode } = useContext(noteContext);
+    const isLoggedIn = Boolean(localStorage.getItem('token'));
+
+    useEffect(() => {
+        if (isLoggedIn && !user) {
+            getUser();
+        }
+    }, [isLoggedIn, user, getUser]);
 
     const handleLogout = () => {
         Swal.fire({
@@ -19,16 +28,16 @@ const Navbar = () => {
         }).then((result) => {
             if (result.isConfirmed) {
                 localStorage.removeItem('token');
+                clearUser();
                 navigate('/login');
             }
         });
     };
 
-    let location = useLocation();
     const showAuthButtons = location.pathname !== "/login" && location.pathname !== "/signup" && location.pathname !== "/about";
 
     const AuthButtons = () => (
-        !localStorage.getItem('token') ? (
+        !isLoggedIn ? (
             showAuthButtons && (
                 <div className="d-flex gap-2 auth-btn-group">
                     <Link className="btn btn-light auth-icon-btn" to="/login" title="Login">
@@ -42,10 +51,18 @@ const Navbar = () => {
                 </div>
             )
         ) : (
-            <button className="btn btn-light auth-icon-btn" onClick={handleLogout} title="Logout">
-                <i className="fas fa-sign-out-alt"></i>
-                <span className="auth-btn-label">Logout</span>
-            </button>
+            <div className="d-flex align-items-center gap-2 auth-btn-group">
+                {user?.name && (
+                    <span className="user-greeting-pill" title={user.email}>
+                        <i className="fas fa-user-circle me-1"></i>
+                        {user.name.split(' ')[0]}
+                    </span>
+                )}
+                <button className="btn btn-light auth-icon-btn" onClick={handleLogout} title="Logout">
+                    <i className="fas fa-sign-out-alt"></i>
+                    <span className="auth-btn-label">Logout</span>
+                </button>
+            </div>
         )
     );
 
@@ -62,13 +79,23 @@ const Navbar = () => {
                         iNotebook
                     </Link>
 
-                    <div className="d-flex align-items-center order-lg-2">
+                    <div className="d-flex align-items-center gap-2 order-lg-2">
+                        <button
+                            type="button"
+                            className="btn theme-toggle-btn"
+                            onClick={toggleDarkMode}
+                            title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+                            aria-label="Toggle theme"
+                        >
+                            <i className={`fas ${darkMode ? 'fa-sun text-warning' : 'fa-moon text-white'}`}></i>
+                        </button>
+
                         {/* Desktop only auth buttons, in the top row */}
                         <div className="d-none d-lg-flex">
                             <AuthButtons />
                         </div>
 
-                        <button className="navbar-toggler ms-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                        <button className="navbar-toggler ms-1" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                             <span className="navbar-toggler-icon"></span>
                         </button>
                     </div>
@@ -106,6 +133,32 @@ const Navbar = () => {
                 .brand-text { font-size: 1.5rem; transition: transform 0.3s ease; }
                 .brand-text:hover { transform: scale(1.05); }
                 .brand-icon { font-size: 1.3rem; }
+
+                .theme-toggle-btn {
+                    background: rgba(255, 255, 255, 0.16);
+                    border: 1px solid rgba(255, 255, 255, 0.25);
+                    border-radius: 50%;
+                    width: 38px;
+                    height: 38px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    transition: all 0.25s ease;
+                }
+                .theme-toggle-btn:hover {
+                    background: rgba(255, 255, 255, 0.28);
+                    transform: rotate(15deg);
+                }
+
+                .user-greeting-pill {
+                    background: rgba(255, 255, 255, 0.18);
+                    color: #fff;
+                    padding: 7px 14px;
+                    border-radius: 50px;
+                    font-size: 0.88rem;
+                    font-weight: 600;
+                    white-space: nowrap;
+                }
 
                 .nav-link-custom {
                     transition: all 0.3s ease;

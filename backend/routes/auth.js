@@ -47,7 +47,7 @@ router.post('/createuser', [
                 id: user.id
             }
         }
-        const JWT_SECRET = "mysecretkey";
+        const JWT_SECRET = process.env.JWT_SECRET || "mysecretkey";
         const authToken = jwt.sign(data, JWT_SECRET);
 
 
@@ -104,7 +104,7 @@ router.post('/login', [
                 id: user.id
             }
         }
-        const JWT_SECRET = "mysecretkey";
+        const JWT_SECRET = process.env.JWT_SECRET || "mysecretkey";
         const authToken = jwt.sign(data, JWT_SECRET);
         
         success = true;
