@@ -404,7 +404,7 @@ const Notes = (props) => {
                                 <option value="title">Title (A-Z)</option>
                             </select>
 
-                            <div className="btn-group btn-group-sm" role="group" aria-label="View toggle">
+                            <div className="btn-group btn-group-sm d-none d-md-inline-flex" role="group" aria-label="View toggle">
                                 <button
                                     type="button"
                                     className={`btn ${viewMode === "grid" ? "btn-primary" : "btn-outline-secondary"}`}

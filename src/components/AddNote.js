@@ -51,14 +51,14 @@ const AddNote = (props) => {
                 <div className="card-body p-3 p-md-4">
                     {!expanded ? (
                         <div
-                            className="d-flex align-items-center justify-content-between quick-add-bar"
+                            className="d-flex align-items-center justify-content-between gap-2 quick-add-bar"
                             onClick={() => setExpanded(true)}
                             role="button"
                             tabIndex={0}
                             onKeyDown={(e) => e.key === 'Enter' && setExpanded(true)}
                         >
-                            <div className="d-flex align-items-center gap-3">
-                                <div className="icon-box" style={{
+                            <div className="d-flex align-items-center gap-2 gap-sm-3">
+                                <div className="icon-box flex-shrink-0" style={{
                                     background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
                                     borderRadius: "10px",
                                     padding: "10px 12px",
@@ -67,12 +67,20 @@ const AddNote = (props) => {
                                     <i className="fas fa-plus"></i>
                                 </div>
                                 <div>
-                                    <h6 className="mb-0 fw-bold">Take a new note...</h6>
-                                    <small className="text-muted">Click to write a title, description, tags &amp; color</small>
+                                    <h6 className="mb-0 fw-bold">Add a New Note</h6>
+                                    <small className="text-muted d-none d-sm-inline">Click to write a title, description, tags &amp; color</small>
+                                    <small className="text-muted d-sm-none">Tap to write a note</small>
                                 </div>
                             </div>
-                            <span className="btn btn-sm btn-outline-primary rounded-pill px-3 d-none d-sm-inline-block">
-                                <i className="fas fa-pen me-1"></i>New Note
+                            <span
+                                className="btn btn-sm rounded-pill px-3 fw-semibold flex-shrink-0"
+                                style={{
+                                    background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                                    color: "white",
+                                    border: "none"
+                                }}
+                            >
+                                <i className="fas fa-plus me-1"></i>Add Note
                             </span>
                         </div>
                     ) : (
