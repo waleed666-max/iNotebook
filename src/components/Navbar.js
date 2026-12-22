@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Swal from 'sweetalert2';
+import { FiSun, FiMoon } from 'react-icons/fi';
 import noteContext from "../context/notes/noteContext";
 
 const Navbar = () => {
@@ -79,7 +80,7 @@ const Navbar = () => {
                             title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
                             aria-label="Toggle theme"
                         >
-                            <i className={`fas ${darkMode ? 'fa-sun text-warning' : 'fa-moon'}`}></i>
+                            {darkMode ? <FiSun size={17} className="text-warning" /> : <FiMoon size={16} />}
                         </button>
 
                         {!isLoggedIn ? (
