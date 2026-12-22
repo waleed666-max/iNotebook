@@ -331,18 +331,38 @@ const Notes = (props) => {
                                 <p className="mb-3" style={{ whiteSpace: "pre-wrap", lineHeight: 1.75, fontSize: "0.98rem" }}>
                                     {selectedNote.description}
                                 </p>
-                                <div className="d-flex flex-wrap gap-3 text-muted small border-top pt-3 font-mono" style={{ borderColor: "var(--border-subtle)" }}>
-                                    <span>
-                                        <i className="far fa-calendar-plus me-1"></i>
-                                        Created: {new Date(selectedNote.createdAt || selectedNote.date).toLocaleString()}
-                                    </span>
-                                    {selectedNote.updatedAt && (
-                                        <span>
-                                            <i className="far fa-clock me-1"></i>
-                                            Updated: {new Date(selectedNote.updatedAt).toLocaleString()}
-                                        </span>
-                                    )}
-                                </div>
+                                {(() => {
+                                    const createdTime = new Date(selectedNote.createdAt || selectedNote.date);
+                                    const updatedTime = selectedNote.updatedAt ? new Date(selectedNote.updatedAt) : null;
+                                    const wasEdited = updatedTime && (updatedTime.getTime() - createdTime.getTime() > 2000);
+                                    const fmt = (d) => d.toLocaleString('en-US', {
+                                        month: 'short',
+                                        day: 'numeric',
+                                        year: 'numeric',
+                                        hour: 'numeric',
+                                        minute: '2-digit'
+                                    });
+                                    return (
+                                        <div
+                                            className="d-flex flex-wrap align-items-center gap-2 text-muted border-top pt-2 font-mono"
+                                            style={{ borderColor: "var(--border-subtle)", fontSize: "0.73rem" }}
+                                        >
+                                            <span>
+                                                <i className="far fa-calendar me-1"></i>
+                                                Created {fmt(createdTime)}
+                                            </span>
+                                            {wasEdited && (
+                                                <>
+                                                    <span aria-hidden="true">·</span>
+                                                    <span>
+                                                        <i className="far fa-clock me-1"></i>
+                                                        Edited {fmt(updatedTime)}
+                                                    </span>
+                                                </>
+                                            )}
+                                        </div>
+                                    );
+                                })()}
                             </div>
                             <div className="modal-footer border-0 pt-0">
                                 <button
