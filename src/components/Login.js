@@ -44,19 +44,15 @@ const Login = (props) => {
 
     return (
         <div className="auth-container">
-            <div className="card border-0 shadow-lg auth-card" style={{ borderTop: "5px solid #667eea" }}>
+            <div className="card shadow-sm auth-card" style={{ border: "1px solid var(--border-subtle)", borderTop: "4px solid var(--accent)", borderRadius: "16px" }}>
                 <div className="card-body auth-card-body">
                     <div className="text-center mb-4">
                         <div className="icon-box mx-auto mb-3" style={{
-                            background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)"
+                            backgroundColor: "var(--accent)"
                         }}>
-                            <i className="fas fa-user-circle"></i>
+                            <i className="fas fa-book-open"></i>
                         </div>
-                        <h2 className="fw-bold mb-2 auth-title" style={{
-                            background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-                            WebkitBackgroundClip: "text",
-                            WebkitTextFillColor: "transparent"
-                        }}>
+                        <h2 className="font-serif fw-bold mb-2 auth-title" style={{ color: "var(--text-primary)" }}>
                             Welcome Back!
                         </h2>
                         <p className="text-muted auth-subtitle">Login to continue to iNotebook</p>
@@ -108,12 +104,7 @@ const Login = (props) => {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="btn w-100 fw-bold mb-1 login-btn auth-submit-btn"
-                            style={{
-                                background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-                                border: "none",
-                                color: "white"
-                            }}
+                            className="btn btn-editorial w-100 fw-bold mb-1 rounded-pill auth-submit-btn"
                         >
                             {loading ? (
                                 <>
@@ -138,7 +129,7 @@ const Login = (props) => {
                         <p className="text-muted mb-3 auth-subtitle">Don't have an account?</p>
                         <Link
                             to="/signup"
-                            className="btn btn-outline-primary w-100 fw-semibold signup-link-btn auth-submit-btn"
+                            className="btn btn-outline-secondary w-100 fw-semibold rounded-pill auth-submit-btn"
                         >
                             <i className="fas fa-user-plus me-2"></i>Create New Account
                         </Link>

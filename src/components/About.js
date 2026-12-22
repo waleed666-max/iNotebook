@@ -6,11 +6,8 @@ const About = () => {
 
       {/* Hero Section */}
       <div className="text-center mb-5">
-        <h1 className="display-4 fw-bold mb-3" style={{ 
-          background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-          WebkitBackgroundClip: "text",
-          WebkitTextFillColor: "transparent"
-        }}>
+        <div className="eyebrow-label mb-2">Personal Cloud Notebook</div>
+        <h1 className="display-5 font-serif fw-bold mb-3" style={{ color: "var(--text-primary)" }}>
           About iNotebook
         </h1>
         <p className="lead text-muted">
@@ -176,8 +173,8 @@ const About = () => {
       </div>
 
       {/* Call to Action */}
-      <div className="text-center mt-5 p-5 rounded-3" style={{ 
-        background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)"
+      <div className="text-center mt-5 p-5 rounded-4" style={{ 
+        backgroundColor: "var(--accent)"
       }}>
         <h3 className="text-white fw-bold mb-3">Ready to Get Started?</h3>
         <p className="text-white mb-4">Start organizing your thoughts today!</p>

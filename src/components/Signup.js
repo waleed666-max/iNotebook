@@ -50,19 +50,15 @@ const Signup = (props) => {
 
     return (
         <div className="auth-container">
-            <div className="card border-0 shadow-lg auth-card" style={{ borderTop: "5px solid #f093fb" }}>
+            <div className="card shadow-sm auth-card" style={{ border: "1px solid var(--border-subtle)", borderTop: "4px solid var(--accent)", borderRadius: "16px" }}>
                 <div className="card-body auth-card-body">
                     <div className="text-center mb-4">
                         <div className="icon-box mx-auto mb-3" style={{
-                            background: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)"
+                            backgroundColor: "var(--accent)"
                         }}>
                             <i className="fas fa-user-plus"></i>
                         </div>
-                        <h2 className="fw-bold mb-2 auth-title" style={{
-                            background: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
-                            WebkitBackgroundClip: "text",
-                            WebkitTextFillColor: "transparent"
-                        }}>
+                        <h2 className="font-serif fw-bold mb-2 auth-title" style={{ color: "var(--text-primary)" }}>
                             Create Account
                         </h2>
                         <p className="text-muted auth-subtitle">Create an account to use iNotebook</p>
@@ -153,12 +149,7 @@ const Signup = (props) => {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="btn w-100 fw-bold signup-btn auth-submit-btn"
-                            style={{
-                                background: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
-                                border: "none",
-                                color: "white"
-                            }}
+                            className="btn btn-editorial w-100 fw-bold rounded-pill auth-submit-btn"
                         >
                             {loading ? (
                                 <>
@@ -183,7 +174,7 @@ const Signup = (props) => {
                         <p className="text-muted mb-3 auth-subtitle">Already have an account?</p>
                         <Link
                             to="/login"
-                            className="btn btn-outline-primary w-100 fw-semibold signup-link-btn auth-submit-btn"
+                            className="btn btn-outline-secondary w-100 fw-semibold rounded-pill auth-submit-btn"
                         >
                             <i className="fas fa-sign-in-alt me-2"></i>Login
                         </Link>

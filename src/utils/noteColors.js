@@ -1,39 +1,51 @@
 export const NOTE_COLORS = {
     default: {
-        label: "Default",
-        accent: "#667eea",
+        label: "Paper",
+        accent: "#78716c",
         lightBg: "#ffffff",
-        darkBg: "#1e293b",
+        lightBorder: "#e7e2da",
+        darkBg: "#1c1a18",
+        darkBorder: "#2e2a26",
     },
     blue: {
-        label: "Ocean",
+        label: "Sky",
         accent: "#3b82f6",
         lightBg: "#eff6ff",
-        darkBg: "#172554",
-    },
-    purple: {
-        label: "Lavender",
-        accent: "#8b5cf6",
-        lightBg: "#f5f3ff",
-        darkBg: "#2e1065",
-    },
-    green: {
-        label: "Mint",
-        accent: "#10b981",
-        lightBg: "#ecfdf5",
-        darkBg: "#064e3b",
-    },
-    amber: {
-        label: "Amber",
-        accent: "#f59e0b",
-        lightBg: "#fffbeb",
-        darkBg: "#451a03",
+        lightBorder: "#bfdbfe",
+        darkBg: "#132238",
+        darkBorder: "#1e3a5f",
     },
     rose: {
-        label: "Rose",
+        label: "Blush",
         accent: "#f43f5e",
         lightBg: "#fff1f2",
-        darkBg: "#4c0519",
+        lightBorder: "#fecdd3",
+        darkBg: "#2d141c",
+        darkBorder: "#53212e",
+    },
+    amber: {
+        label: "Sand",
+        accent: "#f59e0b",
+        lightBg: "#fffbeb",
+        lightBorder: "#fde68a",
+        darkBg: "#2b2110",
+        darkBorder: "#523e1b",
+    },
+    green: {
+        label: "Sage",
+        accent: "#10b981",
+        lightBg: "#ecfdf5",
+        lightBorder: "#a7f3d0",
+        darkBg: "#0f2920",
+        darkBorder: "#1d4d3c",
+    },
+    purple: {
+        label: "Iris",
+        accent: "#8b5cf6",
+        lightBg: "#f5f3ff",
+        lightBorder: "#ddd6fe",
+        darkBg: "#221836",
+        darkBorder: "#412d66",
     },
 };
 
@@ -44,5 +56,6 @@ export const getNoteColorStyle = (colorKey, darkMode) => {
     return {
         accent: config.accent,
         backgroundColor: darkMode ? config.darkBg : config.lightBg,
+        borderColor: darkMode ? config.darkBorder : config.lightBorder,
     };
 };

@@ -6,9 +6,9 @@ import { getNoteColorStyle } from "../utils/noteColors";
 const Noteitem = (props) => {
     const context = useContext(noteContext);
     const { deleteNote, darkMode } = context;
-    const { note, updateNote, viewNote, viewMode = "grid" } = props;
+    const { note, updateNote, viewNote } = props;
 
-    const { accent, backgroundColor } = getNoteColorStyle(note.color, darkMode);
+    const { backgroundColor, borderColor } = getNoteColorStyle(note.color, darkMode);
 
     const handleDelete = (e) => {
         e.stopPropagation();
@@ -17,7 +17,7 @@ const Noteitem = (props) => {
             text: `"${note.title}" will be permanently removed.`,
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: '#e74c3c',
+            confirmButtonColor: '#c2410c',
             cancelButtonColor: '#6c757d',
             confirmButtonText: 'Yes, delete it',
             cancelButtonText: 'Cancel'
@@ -47,88 +47,81 @@ const Noteitem = (props) => {
     });
 
     return (
-        <div className={viewMode === "list" ? "col-12" : "col-md-6 col-lg-4"}>
+        <div className="col-md-6">
             <div
-                className="card note-card h-100"
+                className="editorial-note-card h-100 d-flex flex-column"
                 onClick={() => viewNote && viewNote(note)}
                 style={{
-                    border: "1px solid var(--border-subtle)",
-                    borderLeft: `4px solid ${accent}`,
                     backgroundColor,
-                    transition: "all 0.25s ease"
+                    border: `1px solid ${borderColor}`
                 }}
             >
-                <div className="card-body p-3 p-md-4 d-flex flex-column">
-                    {/* Header with title */}
+                <div className="p-3 p-md-4 d-flex flex-column flex-grow-1">
+                    {/* Top row: Title on left, Tag pill on right */}
                     <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
-                        <h5 className="card-title fw-bold mb-0 flex-grow-1" style={{ color: accent }}>
+                        <h5 className="font-serif fw-bold mb-0 note-card-title">
                             {note.title}
                         </h5>
-                    </div>
-
-                    {(note.tag || note.isPinned) && (
-                        <div className="d-flex align-items-center gap-2 flex-wrap mb-2">
+                        <div className="d-flex align-items-center gap-1 flex-shrink-0">
                             {note.isPinned && (
-                                <span className="badge rounded-pill bg-warning text-dark" style={{ fontSize: "0.7rem" }}>
-                                    <i className="fas fa-thumbtack me-1"></i>Pinned
+                                <span
+                                    className="note-pin-badge"
+                                    title="Pinned"
+                                    style={{ borderColor }}
+                                >
+                                    <i className="fas fa-thumbtack text-warning"></i>
                                 </span>
                             )}
                             {note.tag && (
                                 <span
-                                    className="badge rounded-pill"
-                                    style={{
-                                        backgroundColor: `${accent}20`,
-                                        color: accent,
-                                        border: `1px solid ${accent}40`,
-                                        fontWeight: "600",
-                                        fontSize: "0.72rem"
-                                    }}
+                                    className="note-tag-pill font-mono"
+                                    style={{ borderColor }}
                                 >
-                                    <i className="fas fa-tag me-1"></i>{note.tag}
+                                    #{note.tag}
                                 </span>
                             )}
                         </div>
-                    )}
+                    </div>
 
                     {/* Description */}
-                    <p
-                        className={`card-text text-muted mb-3 flex-grow-1 ${viewMode === "list" ? "line-clamp-2" : "line-clamp-3"}`}
-                        style={{ fontSize: "0.93rem", whiteSpace: "pre-line" }}
-                    >
+                    <p className="note-card-desc mb-3 flex-grow-1">
                         {note.description}
                     </p>
 
-                    {/* Footer & Action buttons */}
-                    <div className="d-flex justify-content-between align-items-center pt-2 border-top" style={{ borderColor: "var(--border-subtle)" }}>
-                        <small className="text-muted" style={{ fontSize: "0.78rem" }}>
+                    {/* Footer */}
+                    <div
+                        className="d-flex justify-content-between align-items-center pt-3 mt-auto"
+                        style={{ borderTop: `1px solid ${borderColor}` }}
+                    >
+                        <small className="font-mono note-card-date">
                             <i className="far fa-clock me-1"></i>
                             {displayDate}
                         </small>
 
-                        <div className="d-flex gap-1">
+                        <div className="d-flex align-items-center gap-1">
                             <button
                                 type="button"
-                                className="btn btn-sm note-icon-action"
+                                className="note-action-btn"
                                 onClick={handleCopy}
                                 title="Copy note"
                             >
-                                <i className="far fa-copy text-secondary"></i>
+                                <i className="far fa-copy"></i>
                             </button>
                             <button
                                 type="button"
-                                className="btn btn-sm note-icon-action"
+                                className="note-action-btn"
                                 onClick={(e) => { e.stopPropagation(); updateNote(note); }}
                                 title="Edit note"
                             >
-                                <i className="far fa-edit text-primary"></i>
+                                <i className="fas fa-pen"></i>
                             </button>
                             <button
                                 type="button"
-                                className="btn btn-sm note-icon-action"
+                                className="note-action-btn note-action-delete"
                                 onClick={handleDelete}
                                 title="Delete note"
                             >
-                                <i className="far fa-trash-alt text-danger"></i>
+                                <i className="far fa-trash-alt"></i>
                             </button>
                         </div>
                     </div>
@@ -136,65 +129,84 @@ const Noteitem = (props) => {
             </div>
 
             <style>{`
-                .note-card {
+                .editorial-note-card {
+                    border-radius: 16px;
                     cursor: pointer;
-                    border-radius: 14px;
-                    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+                    transition: transform 0.2s ease, box-shadow 0.2s ease;
                 }
-                [data-bs-theme="dark"] .note-card {
-                    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+                .editorial-note-card:hover {
+                    transform: translateY(-3px);
+                    box-shadow: 0 10px 24px rgba(24, 22, 21, 0.08);
                 }
-                .note-card:hover {
-                    transform: translateY(-5px);
-                    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14) !important;
+                [data-bs-theme="dark"] .editorial-note-card:hover {
+                    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
                 }
-                [data-bs-theme="dark"] .note-card:hover {
-                    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5) !important;
-                }
-                .pin-icon-btn {
-                    border: none;
-                    background: transparent;
-                    color: #94a3b8;
-                    padding: 2px 6px;
-                    border-radius: 8px;
-                    transition: all 0.2s ease;
-                }
-                .pin-icon-btn:hover {
-                    background: rgba(245, 158, 11, 0.15);
-                    color: #f59e0b;
-                }
-                .pin-icon-btn.pinned {
-                    color: #f59e0b;
-                    transform: rotate(35deg);
-                }
-                .note-icon-action {
-                    border-radius: 8px;
-                    padding: 4px 8px;
-                    transition: background-color 0.2s ease;
-                }
-                .note-icon-action:hover {
-                    background-color: rgba(102, 126, 234, 0.12);
-                }
-                .card-title {
+                .note-card-title {
+                    font-size: 1.15rem;
+                    color: var(--text-primary);
+                    line-height: 1.35;
                     overflow: hidden;
                     text-overflow: ellipsis;
                     display: -webkit-box;
                     -webkit-line-clamp: 2;
                     -webkit-box-orient: vertical;
                 }
-                .line-clamp-2 {
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                    display: -webkit-box;
-                    -webkit-line-clamp: 2;
-                    -webkit-box-orient: vertical;
+                .note-tag-pill {
+                    background-color: var(--bg-surface);
+                    color: var(--text-muted);
+                    border: 1px solid;
+                    border-radius: 50px;
+                    padding: 3px 10px;
+                    font-size: 0.72rem;
+                    font-weight: 500;
+                    white-space: nowrap;
                 }
-                .line-clamp-3 {
+                .note-pin-badge {
+                    background-color: var(--bg-surface);
+                    border: 1px solid;
+                    border-radius: 50%;
+                    width: 24px;
+                    height: 24px;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 0.68rem;
+                }
+                .note-card-desc {
+                    color: var(--text-muted);
+                    font-size: 0.9rem;
+                    line-height: 1.55;
+                    white-space: pre-line;
                     overflow: hidden;
                     text-overflow: ellipsis;
                     display: -webkit-box;
                     -webkit-line-clamp: 3;
                     -webkit-box-orient: vertical;
+                }
+                .note-card-date {
+                    color: var(--text-muted);
+                    font-size: 0.75rem;
+                }
+                .note-action-btn {
+                    background: transparent;
+                    border: none;
+                    color: var(--text-muted);
+                    width: 30px;
+                    height: 30px;
+                    border-radius: 8px;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 0.85rem;
+                    transition: all 0.18s ease;
+                }
+                .note-action-btn:hover {
+                    background-color: rgba(120, 113, 108, 0.14);
+                    color: var(--text-primary);
+                }
+                .note-action-delete:hover {
+                    background-color: rgba(239, 68, 68, 0.14);
+                    color: #ef4444;
                 }
             `}</style>
         </div>

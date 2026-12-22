@@ -1,19 +1,29 @@
 import React, { useContext, useEffect, useState, useRef, useMemo } from 'react';
 import noteContext from "../context/notes/noteContext";
 import Noteitem from './Noteitem';
-import AddNote from './AddNote';
 import { useNavigate } from "react-router-dom";
-import { NOTE_COLORS, getNoteColorStyle } from "../utils/noteColors";
+import { NOTE_COLORS, QUICK_TAGS, getNoteColorStyle } from "../utils/noteColors";
 
 const Notes = (props) => {
     const context = useContext(noteContext);
-    const { notes, loadingNotes, getNotes, editNote, darkMode } = context;
+    const { notes, loadingNotes, getNotes, addNote, editNote, darkMode } = context;
     const navigate = useNavigate();
 
+    const addRef = useRef(null);
+    const addCloseRef = useRef(null);
     const ref = useRef(null);
     const refClose = useRef(null);
     const viewRef = useRef(null);
     const viewCloseRef = useRef(null);
+
+    const [newNote, setNewNote] = useState({
+        title: "",
+        description: "",
+        tag: "",
+        color: "default",
+        isPinned: false
+    });
+    const [savingNew, setSavingNew] = useState(false);
 
     const [note, setNote] = useState({
         id: "",
@@ -27,7 +37,6 @@ const Notes = (props) => {
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedTag, setSelectedTag] = useState("All");
     const [sortBy, setSortBy] = useState("newest");
-    const [viewMode, setViewMode] = useState("grid");
 
     useEffect(() => {
         const token = localStorage.getItem('token');
@@ -37,6 +46,30 @@ const Notes = (props) => {
         }
         getNotes();
     }, [navigate, getNotes]);
+
+    const openAddModal = () => {
+        addRef.current.click();
+    };
+
+    const handleAddSubmit = async (e) => {
+        e.preventDefault();
+        setSavingNew(true);
+        const ok = await addNote(
+            newNote.title.trim(),
+            newNote.description.trim(),
+            newNote.tag.trim() || "General",
+            newNote.color,
+            newNote.isPinned
+        );
+        setSavingNew(false);
+        if (ok) {
+            setNewNote({ title: "", description: "", tag: "", color: "default", isPinned: false });
+            addCloseRef.current.click();
+            props.showAlert("Note Added Successfully", "success");
+        } else {
+            props.showAlert("Could not add note. Please try again.", "danger");
+        }
+    };
 
     const updateNote = (currentNote) => {
         setNote({
@@ -55,7 +88,7 @@ const Notes = (props) => {
         viewRef.current.click();
     };
 
-    const handleClick = async () => {
+    const handleUpdateSubmit = async () => {
         const ok = await editNote(
             note.id,
             note.etitle.trim(),
@@ -70,10 +103,6 @@ const Notes = (props) => {
         } else {
             props.showAlert("Failed to update note", "danger");
         }
-    };
-
-    const onchange = (e) => {
-        setNote({ ...note, [e.target.name]: e.target.value });
     };
 
     const handleExportTxt = (n) => {
@@ -108,7 +137,7 @@ const Notes = (props) => {
             return matchesTag && matchesQuery;
         });
 
-        const sorted = [...filtered].sort((a, b) => {
+        return [...filtered].sort((a, b) => {
             if (sortBy === "oldest") {
                 return new Date(a.date) - new Date(b.date);
             }
@@ -117,12 +146,11 @@ const Notes = (props) => {
             }
             return new Date(b.updatedAt || b.date) - new Date(a.updatedAt || a.date);
         });
-
-        return sorted;
     }, [notes, searchQuery, selectedTag, sortBy]);
 
     const pinnedNotes = filteredNotes.filter((n) => n.isPinned);
     const otherNotes = filteredNotes.filter((n) => !n.isPinned);
+    const totalTagsCount = Math.max(0, availableTags.length - 1);
 
     if (!localStorage.getItem('token')) {
         return null;
@@ -132,9 +160,10 @@ const Notes = (props) => {
 
     return (
         <>
-            <AddNote showAlert={props.showAlert} />
-
             {/* Hidden modal triggers */}
+            <button ref={addRef} type="button" className="d-none" data-bs-toggle="modal" data-bs-target="#addNoteModal">
+                Add Modal
+            </button>
             <button ref={ref} type="button" className="d-none" data-bs-toggle="modal" data-bs-target="#editNoteModal">
                 Edit Modal
             </button>
@@ -142,11 +171,142 @@ const Notes = (props) => {
                 View Modal
             </button>
 
+            {/* Add Note Modal */}
+            <div className="modal fade" id="addNoteModal" tabIndex="-1" aria-labelledby="addNoteModalLabel" aria-hidden="true">
+                <div className="modal-dialog modal-dialog-centered">
+                    <div className="modal-content shadow-lg editorial-modal">
+                        <div className="modal-header border-0 pb-1">
+                            <div>
+                                <div className="eyebrow-label mb-1">Create</div>
+                                <h5 className="modal-title font-serif fw-bold mb-0" id="addNoteModalLabel">
+                                    New Note
+                                </h5>
+                            </div>
+                            <div className="d-flex align-items-center gap-2">
+                                <button
+                                    type="button"
+                                    className={`btn btn-sm rounded-pill ${newNote.isPinned ? 'btn-warning text-dark fw-semibold' : 'btn-outline-secondary'}`}
+                                    onClick={() => setNewNote({ ...newNote, isPinned: !newNote.isPinned })}
+                                >
+                                    <i className="fas fa-thumbtack me-1"></i>
+                                    {newNote.isPinned ? "Pinned" : "Pin"}
+                                </button>
+                                <button ref={addCloseRef} type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                        </div>
+                        <form onSubmit={handleAddSubmit}>
+                            <div className="modal-body pt-2">
+                                <div className="mb-3">
+                                    <label htmlFor="newTitle" className="form-label fw-semibold small">Title</label>
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        id="newTitle"
+                                        placeholder="Enter note title..."
+                                        value={newNote.title}
+                                        onChange={(e) => setNewNote({ ...newNote, title: e.target.value })}
+                                        minLength={5}
+                                        required
+                                        style={{ borderRadius: "10px" }}
+                                    />
+                                    {newNote.title.trim().length > 0 && newNote.title.trim().length < 5 && (
+                                        <small className="text-danger">Title must be at least 5 characters</small>
+                                    )}
+                                </div>
+                                <div className="mb-3">
+                                    <div className="d-flex justify-content-between">
+                                        <label htmlFor="newDescription" className="form-label fw-semibold small">Description</label>
+                                        <small className="text-muted font-mono">{newNote.description.length} chars</small>
+                                    </div>
+                                    <textarea
+                                        className="form-control"
+                                        id="newDescription"
+                                        rows="4"
+                                        placeholder="Write your note here..."
+                                        value={newNote.description}
+                                        onChange={(e) => setNewNote({ ...newNote, description: e.target.value })}
+                                        minLength={5}
+                                        required
+                                        style={{ borderRadius: "10px" }}
+                                    />
+                                    {newNote.description.trim().length > 0 && newNote.description.trim().length < 5 && (
+                                        <small className="text-danger">Description must be at least 5 characters</small>
+                                    )}
+                                </div>
+                                <div className="mb-3">
+                                    <label htmlFor="newTag" className="form-label fw-semibold small">Tag</label>
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        id="newTag"
+                                        placeholder="e.g., Work, Personal, Ideas..."
+                                        value={newNote.tag}
+                                        onChange={(e) => setNewNote({ ...newNote, tag: e.target.value })}
+                                        style={{ borderRadius: "10px" }}
+                                    />
+                                    <div className="d-flex flex-wrap gap-1 mt-2">
+                                        {QUICK_TAGS.map((t) => (
+                                            <button
+                                                key={t}
+                                                type="button"
+                                                className={`btn btn-sm rounded-pill py-0 px-2 font-mono ${newNote.tag === t ? 'btn-dark' : 'btn-outline-secondary'}`}
+                                                style={{ fontSize: "0.73rem" }}
+                                                onClick={() => setNewNote({ ...newNote, tag: t })}
+                                            >
+                                                #{t}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="form-label fw-semibold small d-block mb-1">Card Theme</label>
+                                    <div className="d-flex align-items-center gap-2">
+                                        {Object.entries(NOTE_COLORS).map(([key, cfg]) => (
+                                            <button
+                                                key={key}
+                                                type="button"
+                                                onClick={() => setNewNote({ ...newNote, color: key })}
+                                                title={cfg.label}
+                                                className={`color-dot-btn ${newNote.color === key ? 'active' : ''}`}
+                                                style={{ backgroundColor: cfg.accent }}
+                                            >
+                                                {newNote.color === key && <i className="fas fa-check text-white" style={{ fontSize: "10px" }}></i>}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="modal-footer border-0 pt-1">
+                                <button type="button" className="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={savingNew || newNote.title.trim().length < 5 || newNote.description.trim().length < 5}
+                                    className="btn btn-editorial rounded-pill px-4"
+                                >
+                                    {savingNew ? (
+                                        <>
+                                            <span className="spinner-border spinner-border-sm me-2" role="status"></span>
+                                            Saving...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <i className="fas fa-plus me-1"></i>Save Note
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
             {/* View Note Modal */}
             <div className="modal fade" id="viewNoteModal" tabIndex="-1" aria-labelledby="viewNoteModalLabel" aria-hidden="true">
                 <div className="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
                     {selectedNote && (
-                        <div className="modal-content border-0 shadow-lg" style={{ borderTop: `5px solid ${viewModalColor.accent}` }}>
+                        <div className="modal-content shadow-lg editorial-modal" style={{ borderTop: `4px solid ${viewModalColor.accent}` }}>
                             <div className="modal-header border-0 pb-2">
                                 <div className="d-flex flex-column gap-1">
                                     <div className="d-flex align-items-center gap-2 flex-wrap">
@@ -156,28 +316,22 @@ const Notes = (props) => {
                                             </span>
                                         )}
                                         {selectedNote.tag && (
-                                            <span
-                                                className="badge rounded-pill"
-                                                style={{
-                                                    backgroundColor: `${viewModalColor.accent}20`,
-                                                    color: viewModalColor.accent
-                                                }}
-                                            >
-                                                <i className="fas fa-tag me-1"></i>{selectedNote.tag}
+                                            <span className="note-tag-badge font-mono">
+                                                #{selectedNote.tag}
                                             </span>
                                         )}
                                     </div>
-                                    <h4 className="modal-title fw-bold mt-1" id="viewNoteModalLabel" style={{ color: viewModalColor.accent }}>
+                                    <h4 className="modal-title font-serif fw-bold mt-1" id="viewNoteModalLabel">
                                         {selectedNote.title}
                                     </h4>
                                 </div>
                                 <button ref={viewCloseRef} type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div className="modal-body pt-2">
-                                <p className="mb-3" style={{ whiteSpace: "pre-wrap", lineHeight: 1.7, fontSize: "1rem" }}>
+                                <p className="mb-3" style={{ whiteSpace: "pre-wrap", lineHeight: 1.75, fontSize: "0.98rem" }}>
                                     {selectedNote.description}
                                 </p>
-                                <div className="d-flex flex-wrap gap-3 text-muted small border-top pt-3">
+                                <div className="d-flex flex-wrap gap-3 text-muted small border-top pt-3 font-mono" style={{ borderColor: "var(--border-subtle)" }}>
                                     <span>
                                         <i className="far fa-calendar-plus me-1"></i>
                                         Created: {new Date(selectedNote.createdAt || selectedNote.date).toLocaleString()}
@@ -193,7 +347,7 @@ const Notes = (props) => {
                             <div className="modal-footer border-0 pt-0">
                                 <button
                                     type="button"
-                                    className="btn btn-outline-secondary btn-sm"
+                                    className="btn btn-outline-secondary btn-sm rounded-pill px-3"
                                     onClick={() => {
                                         navigator.clipboard.writeText(`${selectedNote.title}\n\n${selectedNote.description}`);
                                         props.showAlert("Copied to clipboard", "success");
@@ -203,20 +357,20 @@ const Notes = (props) => {
                                 </button>
                                 <button
                                     type="button"
-                                    className="btn btn-outline-success btn-sm"
+                                    className="btn btn-outline-success btn-sm rounded-pill px-3"
                                     onClick={() => handleExportTxt(selectedNote)}
                                 >
                                     <i className="fas fa-download me-1"></i>Export .txt
                                 </button>
                                 <button
                                     type="button"
-                                    className="btn btn-primary btn-sm px-3"
+                                    className="btn btn-editorial btn-sm rounded-pill px-3"
                                     onClick={() => {
                                         viewCloseRef.current.click();
                                         updateNote(selectedNote);
                                     }}
                                 >
-                                    <i className="far fa-edit me-1"></i>Edit
+                                    <i className="fas fa-pen me-1"></i>Edit
                                 </button>
                             </div>
                         </div>
@@ -224,72 +378,64 @@ const Notes = (props) => {
                 </div>
             </div>
 
-            {/* Enhanced Edit Modal */}
+            {/* Edit Note Modal */}
             <div className="modal fade" id="editNoteModal" tabIndex="-1" aria-labelledby="editNoteModalLabel" aria-hidden="true">
                 <div className="modal-dialog modal-dialog-centered">
-                    <div className="modal-content border-0 shadow-lg">
-                        <div className="modal-header" style={{
-                            background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-                            color: "white"
-                        }}>
-                            <h1 className="modal-title fs-5 fw-bold" id="editNoteModalLabel">
-                                <i className="fas fa-edit me-2"></i>Edit Note
-                            </h1>
-                            <button type="button" className="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <div className="modal-content shadow-lg editorial-modal">
+                        <div className="modal-header border-0 pb-1">
+                            <div>
+                                <div className="eyebrow-label mb-1">Update</div>
+                                <h5 className="modal-title font-serif fw-bold mb-0" id="editNoteModalLabel">
+                                    Edit Note
+                                </h5>
+                            </div>
+                            <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
-                        <div className="modal-body p-4">
+                        <div className="modal-body pt-2">
                             <form>
                                 <div className="mb-3">
-                                    <label htmlFor="etitle" className="form-label fw-semibold">
-                                        <i className="fas fa-heading me-2 text-primary"></i>Title
-                                    </label>
+                                    <label htmlFor="etitle" className="form-label fw-semibold small">Title</label>
                                     <input
                                         type="text"
                                         className="form-control"
                                         id="etitle"
                                         name="etitle"
                                         value={note.etitle}
-                                        onChange={onchange}
+                                        onChange={(e) => setNote({ ...note, [e.target.name]: e.target.value })}
                                         minLength={5}
                                         required
-                                        style={{ borderRadius: "8px" }}
+                                        style={{ borderRadius: "10px" }}
                                     />
                                 </div>
                                 <div className="mb-3">
-                                    <label htmlFor="edescription" className="form-label fw-semibold">
-                                        <i className="fas fa-align-left me-2 text-success"></i>Description
-                                    </label>
+                                    <label htmlFor="edescription" className="form-label fw-semibold small">Description</label>
                                     <textarea
                                         className="form-control"
                                         id="edescription"
                                         name="edescription"
                                         value={note.edescription}
-                                        onChange={onchange}
+                                        onChange={(e) => setNote({ ...note, [e.target.name]: e.target.value })}
                                         minLength={5}
                                         rows="4"
                                         required
-                                        style={{ borderRadius: "8px" }}
+                                        style={{ borderRadius: "10px" }}
                                     />
                                 </div>
                                 <div className="mb-3">
-                                    <label htmlFor="etag" className="form-label fw-semibold">
-                                        <i className="fas fa-tag me-2 text-warning"></i>Tag
-                                    </label>
+                                    <label htmlFor="etag" className="form-label fw-semibold small">Tag</label>
                                     <input
                                         type="text"
                                         className="form-control"
                                         id="etag"
                                         name="etag"
                                         value={note.etag}
-                                        onChange={onchange}
-                                        style={{ borderRadius: "8px" }}
+                                        onChange={(e) => setNote({ ...note, [e.target.name]: e.target.value })}
+                                        style={{ borderRadius: "10px" }}
                                     />
                                 </div>
                                 <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
                                     <div>
-                                        <label className="form-label fw-semibold d-block mb-1">
-                                            <i className="fas fa-palette me-2 text-info"></i>Color
-                                        </label>
+                                        <label className="form-label fw-semibold small d-block mb-1">Card Theme</label>
                                         <div className="d-flex gap-2">
                                             {Object.entries(NOTE_COLORS).map(([key, cfg]) => (
                                                 <button
@@ -316,73 +462,52 @@ const Notes = (props) => {
                                 </div>
                             </form>
                         </div>
-                        <div className="modal-footer border-0">
-                            <button ref={refClose} type="button" className="btn btn-secondary px-4" data-bs-dismiss="modal">
-                                <i className="fas fa-times me-2"></i>Close
+                        <div className="modal-footer border-0 pt-1">
+                            <button ref={refClose} type="button" className="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">
+                                Close
                             </button>
                             <button
                                 disabled={note.etitle.trim().length < 5 || note.edescription.trim().length < 5}
-                                onClick={handleClick}
+                                onClick={handleUpdateSubmit}
                                 type="button"
-                                className="btn px-4 update-btn"
-                                style={{
-                                    background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-                                    border: "none",
-                                    color: "white"
-                                }}
+                                className="btn btn-editorial rounded-pill px-4"
                             >
-                                <i className="fas fa-check me-2"></i>Update Note
+                                <i className="fas fa-check me-1"></i>Update Note
                             </button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            {/* Your Notes Section */}
-            <div className="container my-4 pb-4">
-                {/* Header & Controls */}
-                <div className="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-3">
-                    <div className="d-flex align-items-center">
-                        <div className="icon-box me-3" style={{
-                            background: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
-                            borderRadius: "12px",
-                            padding: "10px 12px",
-                            color: "white",
-                            boxShadow: "0 4px 12px rgba(245, 87, 108, 0.25)"
-                        }}>
-                            <i className="fas fa-sticky-note" style={{ fontSize: "20px" }}></i>
-                        </div>
-                        <div>
-                            <h3 className="mb-0 fw-bold" style={{
-                                background: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
-                                WebkitBackgroundClip: "text",
-                                WebkitTextFillColor: "transparent"
-                            }}>
-                                Your Notes ({filteredNotes.length})
-                            </h3>
-                            <small className="text-muted">
-                                {notes.filter((n) => n.isPinned).length} pinned · {notes.length} total
-                            </small>
-                        </div>
+            {/* Main Dashboard */}
+            <div className="container pb-5 mb-4">
+                {/* Header Row */}
+                <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-3">
+                    <div>
+                        <div className="eyebrow-label mb-1">Personal Notebook</div>
+                        <h1 className="font-serif fw-bold mb-1 dashboard-heading">
+                            Your Notes ({filteredNotes.length})
+                        </h1>
+                        <p className="mb-0 dashboard-subtitle">
+                            {notes.filter((n) => n.isPinned).length} pinned · {notes.length} total notes across {totalTagsCount} {totalTagsCount === 1 ? 'tag' : 'tags'}
+                        </p>
                     </div>
 
-                    {/* Search, Sort & View Toggle */}
-                    <div className="notes-toolbar d-flex flex-wrap align-items-center gap-2">
-                        <div className="input-group input-group-sm notes-search-group">
-                            <span className="input-group-text">
-                                <i className="fas fa-search text-muted"></i>
-                            </span>
+                    {/* Desktop Search + New Note */}
+                    <div className="d-none d-md-flex align-items-center gap-2">
+                        <div className="editorial-search-wrap">
+                            <i className="fas fa-search editorial-search-icon"></i>
                             <input
                                 type="text"
-                                className="form-control"
+                                className="form-control editorial-search-input"
                                 placeholder="Search notes..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                             />
                             {searchQuery && (
                                 <button
-                                    className="btn btn-outline-secondary"
                                     type="button"
+                                    className="editorial-search-clear"
                                     onClick={() => setSearchQuery("")}
                                     title="Clear search"
                                 >
@@ -390,91 +515,116 @@ const Notes = (props) => {
                                 </button>
                             )}
                         </div>
-
-                        <div className="d-flex align-items-center gap-2 notes-actions-row">
-                            <select
-                                className="form-select form-select-sm flex-grow-1"
-                                style={{ width: "auto" }}
-                                value={sortBy}
-                                onChange={(e) => setSortBy(e.target.value)}
-                                aria-label="Sort notes"
-                            >
-                                <option value="newest">Newest First</option>
-                                <option value="oldest">Oldest First</option>
-                                <option value="title">Title (A-Z)</option>
-                            </select>
-
-                            <div className="btn-group btn-group-sm d-none d-md-inline-flex" role="group" aria-label="View toggle">
-                                <button
-                                    type="button"
-                                    className={`btn ${viewMode === "grid" ? "btn-primary" : "btn-outline-secondary"}`}
-                                    onClick={() => setViewMode("grid")}
-                                    title="Grid View"
-                                >
-                                    <i className="fas fa-th-large"></i>
-                                </button>
-                                <button
-                                    type="button"
-                                    className={`btn ${viewMode === "list" ? "btn-primary" : "btn-outline-secondary"}`}
-                                    onClick={() => setViewMode("list")}
-                                    title="List View"
-                                >
-                                    <i className="fas fa-list"></i>
-                                </button>
-                            </div>
-                        </div>
+                        <button
+                            type="button"
+                            className="btn btn-editorial rounded-pill px-4 py-2 text-nowrap"
+                            onClick={openAddModal}
+                        >
+                            <i className="fas fa-plus me-2"></i>New Note
+                        </button>
                     </div>
                 </div>
 
-                {/* Tag Filter Pills */}
-                {availableTags.length > 1 && (
-                    <div className="tag-filter-strip d-flex flex-nowrap flex-md-wrap gap-2 mb-4 pb-1">
+                {/* Mobile Search + Sort Row */}
+                <div className="d-flex d-md-none align-items-center gap-2 mb-3">
+                    <div className="editorial-search-wrap flex-grow-1">
+                        <i className="fas fa-search editorial-search-icon"></i>
+                        <input
+                            type="text"
+                            className="form-control editorial-search-input"
+                            placeholder="Search notes..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                        />
+                        {searchQuery && (
+                            <button
+                                type="button"
+                                className="editorial-search-clear"
+                                onClick={() => setSearchQuery("")}
+                                title="Clear search"
+                            >
+                                <i className="fas fa-times"></i>
+                            </button>
+                        )}
+                    </div>
+                    <select
+                        className="form-select editorial-sort-select"
+                        value={sortBy}
+                        onChange={(e) => setSortBy(e.target.value)}
+                        aria-label="Sort notes"
+                    >
+                        <option value="newest">Newest</option>
+                        <option value="oldest">Oldest</option>
+                        <option value="title">A-Z</option>
+                    </select>
+                </div>
+
+                {/* Tag Pills + Desktop Sort Row */}
+                <div className="d-flex justify-content-between align-items-center gap-3 mb-4">
+                    <div className="tag-filter-strip d-flex flex-nowrap flex-md-wrap gap-2 pb-1">
                         {availableTags.map((tag) => (
                             <button
                                 key={tag}
                                 type="button"
-                                className={`btn btn-sm rounded-pill px-3 text-nowrap ${selectedTag === tag ? 'btn-primary fw-semibold shadow-sm' : 'btn-outline-secondary'}`}
+                                className={`editorial-tag-pill font-mono text-nowrap ${selectedTag === tag ? 'active' : ''}`}
                                 onClick={() => setSelectedTag(tag)}
                             >
                                 {tag === "All" ? "All Notes" : `#${tag}`}
                             </button>
                         ))}
                     </div>
-                )}
+
+                    <div className="d-none d-md-block flex-shrink-0">
+                        <select
+                            className="form-select editorial-sort-select"
+                            value={sortBy}
+                            onChange={(e) => setSortBy(e.target.value)}
+                            aria-label="Sort notes"
+                        >
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="title">Title (A-Z)</option>
+                        </select>
+                    </div>
+                </div>
 
                 {/* Loading Skeletons */}
                 {loadingNotes ? (
                     <div className="row g-3 g-md-4">
-                        {[1, 2, 3].map((idx) => (
-                            <div key={idx} className="col-md-6 col-lg-4">
-                                <div className="card border-0 shadow-sm p-4" style={{ borderRadius: "14px" }}>
-                                    <div className="skeleton-shimmer mb-3" style={{ height: "24px", width: "65%" }}></div>
+                        {[1, 2, 3, 4].map((idx) => (
+                            <div key={idx} className="col-md-6">
+                                <div className="p-4" style={{ borderRadius: "16px", backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}>
+                                    <div className="skeleton-shimmer mb-3" style={{ height: "24px", width: "55%" }}></div>
                                     <div className="skeleton-shimmer mb-2" style={{ height: "14px", width: "100%" }}></div>
-                                    <div className="skeleton-shimmer mb-2" style={{ height: "14px", width: "90%" }}></div>
-                                    <div className="skeleton-shimmer mb-4" style={{ height: "14px", width: "50%" }}></div>
-                                    <div className="skeleton-shimmer" style={{ height: "20px", width: "40%" }}></div>
+                                    <div className="skeleton-shimmer mb-4" style={{ height: "14px", width: "70%" }}></div>
+                                    <div className="skeleton-shimmer" style={{ height: "18px", width: "30%" }}></div>
                                 </div>
                             </div>
                         ))}
                     </div>
                 ) : filteredNotes.length === 0 ? (
-                    <div className="card border-0 shadow-sm text-center py-5 px-3" style={{ borderRadius: "16px" }}>
-                        <i className="fas fa-inbox fa-4x mb-3 text-muted opacity-50"></i>
-                        <h4 className="text-muted">
+                    <div className="text-center py-5 px-3" style={{ borderRadius: "16px", backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}>
+                        <i className="fas fa-book-open fa-3x mb-3 text-muted opacity-50"></i>
+                        <h4 className="font-serif fw-bold">
                             {notes.length === 0 ? "No notes yet!" : "No matching notes found"}
                         </h4>
-                        <p className="text-muted mb-0">
+                        <p className="text-muted mb-3">
                             {notes.length === 0
-                                ? "Click 'Take a new note...' above to create your first note."
+                                ? "Tap '+ New Note' to capture your first thought."
                                 : "Try adjusting your search or tag filter."}
                         </p>
+                        {notes.length === 0 && (
+                            <button type="button" className="btn btn-editorial rounded-pill px-4" onClick={openAddModal}>
+                                <i className="fas fa-plus me-2"></i>New Note
+                            </button>
+                        )}
                     </div>
                 ) : (
                     <>
                         {pinnedNotes.length > 0 && (
                             <div className="mb-4">
-                                <h6 className="text-uppercase text-muted fw-bold small mb-3">
-                                    <i className="fas fa-thumbtack text-warning me-2"></i>Pinned
+                                <h6 className="eyebrow-label mb-3">
+                                    <i className="fas fa-thumbtack me-2"></i>Pinned
                                 </h6>
                                 <div className="row g-3 g-md-4">
                                     {pinnedNotes.map((n) => (
@@ -484,7 +634,6 @@ const Notes = (props) => {
                                             viewNote={viewNote}
                                             showAlert={props.showAlert}
                                             note={n}
-                                            viewMode={viewMode}
                                         />
                                     ))}
                                 </div>
@@ -494,8 +643,8 @@ const Notes = (props) => {
                         {otherNotes.length > 0 && (
                             <div>
                                 {pinnedNotes.length > 0 && (
-                                    <h6 className="text-uppercase text-muted fw-bold small mb-3">
-                                        <i className="fas fa-layer-group me-2"></i>Others
+                                    <h6 className="text-uppercase text-muted fw-bold small mb-3" style={{ letterSpacing: "0.08em", fontSize: "0.72rem" }}>
+                                        All Other Notes
                                     </h6>
                                 )}
                                 <div className="row g-3 g-md-4">
@@ -506,7 +655,6 @@ const Notes = (props) => {
                                             viewNote={viewNote}
                                             showAlert={props.showAlert}
                                             note={n}
-                                            viewMode={viewMode}
                                         />
                                     ))}
                                 </div>
@@ -516,11 +664,107 @@ const Notes = (props) => {
                 )}
             </div>
 
+            {/* Mobile Floating Action Button */}
+            <button
+                type="button"
+                className="btn btn-editorial rounded-pill mobile-fab d-md-none shadow-lg"
+                onClick={openAddModal}
+            >
+                <i className="fas fa-plus me-2"></i>New Note
+            </button>
+
             <style>{`
-                .update-btn { transition: all 0.25s ease; }
-                .update-btn:hover:not(:disabled) {
-                    transform: translateY(-2px);
-                    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+                .dashboard-heading {
+                    font-size: 2rem;
+                    color: var(--text-primary);
+                    letter-spacing: -0.02em;
+                }
+                .dashboard-subtitle {
+                    font-size: 0.85rem;
+                    color: var(--text-muted);
+                }
+                .editorial-search-wrap {
+                    position: relative;
+                    display: flex;
+                    align-items: center;
+                }
+                .editorial-search-icon {
+                    position: absolute;
+                    left: 14px;
+                    color: var(--text-muted);
+                    font-size: 0.85rem;
+                    pointer-events: none;
+                }
+                .editorial-search-input {
+                    border-radius: 50px;
+                    padding: 8px 34px 8px 36px;
+                    font-size: 0.88rem;
+                    border: 1px solid var(--border-subtle);
+                    background-color: var(--bg-surface);
+                    color: var(--text-primary);
+                    min-width: 220px;
+                }
+                .editorial-search-input:focus {
+                    border-color: var(--accent);
+                    box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.12);
+                }
+                .editorial-search-clear {
+                    position: absolute;
+                    right: 10px;
+                    background: transparent;
+                    border: none;
+                    color: var(--text-muted);
+                    font-size: 0.8rem;
+                    padding: 2px 6px;
+                }
+                .editorial-sort-select {
+                    border-radius: 50px;
+                    font-size: 0.82rem;
+                    font-weight: 500;
+                    padding: 7px 32px 7px 14px;
+                    border: 1px solid var(--border-subtle);
+                    background-color: var(--bg-surface);
+                    color: var(--text-primary);
+                    width: auto;
+                }
+                .editorial-tag-pill {
+                    padding: 6px 14px;
+                    border-radius: 50px;
+                    border: 1px solid var(--border-subtle);
+                    background-color: var(--bg-surface);
+                    color: var(--text-muted);
+                    font-size: 0.78rem;
+                    font-weight: 500;
+                    transition: all 0.2s ease;
+                }
+                .editorial-tag-pill:hover {
+                    color: var(--text-primary);
+                    background-color: var(--bg-pill);
+                }
+                .editorial-tag-pill.active {
+                    background-color: var(--active-pill-bg);
+                    border-color: var(--active-pill-bg);
+                    color: var(--active-pill-text);
+                    font-weight: 600;
+                }
+                .tag-filter-strip {
+                    overflow-x: auto;
+                    scrollbar-width: none;
+                }
+                .tag-filter-strip::-webkit-scrollbar {
+                    display: none;
+                }
+                .editorial-modal {
+                    border-radius: 18px;
+                    border: 1px solid var(--border-subtle);
+                    background-color: var(--bg-surface);
+                }
+                .note-tag-badge {
+                    background-color: var(--bg-pill);
+                    color: var(--text-muted);
+                    border-radius: 50px;
+                    padding: 3px 10px;
+                    font-size: 0.74rem;
                 }
                 .color-dot-btn {
                     width: 26px;
@@ -531,26 +775,25 @@ const Notes = (props) => {
                     align-items: center;
                     justify-content: center;
                     cursor: pointer;
+                    transition: transform 0.2s ease;
                 }
+                .color-dot-btn:hover { transform: scale(1.12); }
                 .color-dot-btn.active {
-                    border-color: #1e293b;
-                    box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.35);
+                    border-color: var(--text-primary);
+                    box-shadow: 0 0 0 2px rgba(194, 65, 12, 0.25);
                 }
-                .notes-search-group {
-                    min-width: 210px;
-                    max-width: 260px;
+                .mobile-fab {
+                    position: fixed;
+                    bottom: 20px;
+                    right: 20px;
+                    z-index: 1040;
+                    padding: 11px 20px;
+                    font-size: 0.92rem;
+                    box-shadow: 0 8px 24px rgba(194, 65, 12, 0.35) !important;
                 }
-                .tag-filter-strip {
-                    overflow-x: auto;
-                    scrollbar-width: none;
-                }
-                .tag-filter-strip::-webkit-scrollbar {
-                    display: none;
-                }
-                @media (max-width: 576px) {
-                    .notes-toolbar { width: 100%; }
-                    .notes-search-group { max-width: 100% !important; width: 100%; }
-                    .notes-actions-row { width: 100%; }
+                @media (max-width: 767px) {
+                    .dashboard-heading { font-size: 1.65rem; }
+                    .editorial-search-input { min-width: 0; width: 100%; }
                 }
             `}</style>
         </>
