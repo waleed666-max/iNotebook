@@ -105,7 +105,10 @@ i {
 }
 
 .btn-editorial:disabled {
-  opacity: 0.6;
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 

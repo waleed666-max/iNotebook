@@ -182,17 +182,7 @@ const Notes = (props) => {
                                     New Note
                                 </h5>
                             </div>
-                            <div className="d-flex align-items-center gap-2">
-                                <button
-                                    type="button"
-                                    className={`btn btn-sm rounded-pill ${newNote.isPinned ? 'btn-warning text-dark fw-semibold' : 'btn-outline-secondary'}`}
-                                    onClick={() => setNewNote({ ...newNote, isPinned: !newNote.isPinned })}
-                                >
-                                    <i className="fas fa-thumbtack me-1"></i>
-                                    {newNote.isPinned ? "Pinned" : "Pin"}
-                                </button>
-                                <button ref={addCloseRef} type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
+                            <button ref={addCloseRef} type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <form onSubmit={handleAddSubmit}>
                             <div className="modal-body pt-2">
@@ -258,22 +248,32 @@ const Notes = (props) => {
                                         ))}
                                     </div>
                                 </div>
-                                <div>
-                                    <label className="form-label fw-semibold small d-block mb-1">Card Theme</label>
-                                    <div className="d-flex align-items-center gap-2">
-                                        {Object.entries(NOTE_COLORS).map(([key, cfg]) => (
-                                            <button
-                                                key={key}
-                                                type="button"
-                                                onClick={() => setNewNote({ ...newNote, color: key })}
-                                                title={cfg.label}
-                                                className={`color-dot-btn ${newNote.color === key ? 'active' : ''}`}
-                                                style={{ backgroundColor: cfg.accent }}
-                                            >
-                                                {newNote.color === key && <i className="fas fa-check text-white" style={{ fontSize: "10px" }}></i>}
-                                            </button>
-                                        ))}
+                                <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <div>
+                                        <label className="form-label fw-semibold small d-block mb-1">Card Theme</label>
+                                        <div className="d-flex align-items-center gap-2">
+                                            {Object.entries(NOTE_COLORS).map(([key, cfg]) => (
+                                                <button
+                                                    key={key}
+                                                    type="button"
+                                                    onClick={() => setNewNote({ ...newNote, color: key })}
+                                                    title={cfg.label}
+                                                    className={`color-dot-btn ${newNote.color === key ? 'active' : ''}`}
+                                                    style={{ backgroundColor: cfg.accent }}
+                                                >
+                                                    {newNote.color === key && <i className="fas fa-check text-white" style={{ fontSize: "10px" }}></i>}
+                                                </button>
+                                            ))}
+                                        </div>
                                     </div>
+                                    <button
+                                        type="button"
+                                        className={`btn btn-sm rounded-pill mt-3 ${newNote.isPinned ? 'btn-warning text-dark fw-semibold' : 'btn-outline-secondary'}`}
+                                        onClick={() => setNewNote({ ...newNote, isPinned: !newNote.isPinned })}
+                                    >
+                                        <i className="fas fa-thumbtack me-1"></i>
+                                        {newNote.isPinned ? "Pinned" : "Pin Note"}
+                                    </button>
                                 </div>
                             </div>
                             <div className="modal-footer border-0 pt-1">
@@ -786,7 +786,7 @@ const Notes = (props) => {
                     position: fixed;
                     bottom: 20px;
                     right: 20px;
-                    z-index: 1040;
+                    z-index: 1020;
                     padding: 11px 20px;
                     font-size: 0.92rem;
                     box-shadow: 0 8px 24px rgba(194, 65, 12, 0.35) !important;

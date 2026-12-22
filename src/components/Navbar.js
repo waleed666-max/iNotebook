@@ -34,8 +34,7 @@ const Navbar = () => {
         });
     };
 
-    const userFirstName = user?.name ? user.name.split(' ')[0] : '';
-    const userInitial = userFirstName ? userFirstName.charAt(0).toUpperCase() : 'U';
+    const showAuthButtons = location.pathname !== "/login" && location.pathname !== "/signup";
 
     return (
         <header className="editorial-navbar-wrap">
@@ -79,38 +78,32 @@ const Navbar = () => {
                         </button>
 
                         {!isLoggedIn ? (
-                            <div className="d-flex align-items-center gap-2">
-                                <Link
-                                    className={`editorial-pill-btn ${location.pathname === "/login" ? "active-outline" : ""}`}
-                                    to="/login"
-                                >
-                                    Login
-                                </Link>
-                                <Link
-                                    className="editorial-pill-btn btn-editorial-sm"
-                                    to="/signup"
-                                >
-                                    Sign Up
-                                </Link>
-                            </div>
+                            showAuthButtons && (
+                                <div className="d-flex align-items-center gap-2">
+                                    <Link
+                                        className="editorial-pill-btn"
+                                        to="/login"
+                                    >
+                                        Login
+                                    </Link>
+                                    <Link
+                                        className="editorial-pill-btn btn-editorial-sm"
+                                        to="/signup"
+                                    >
+                                        Sign Up
+                                    </Link>
+                                </div>
+                            )
                         ) : (
-                            <div className="d-flex align-items-center gap-2">
-                                {userFirstName && (
-                                    <span className="editorial-user-pill" title={user.email}>
-                                        <span className="user-avatar-dot">{userInitial}</span>
-                                        <span className="user-name-text">{userFirstName}</span>
-                                    </span>
-                                )}
-                                <button
-                                    type="button"
-                                    className="editorial-pill-btn logout-pill-btn"
-                                    onClick={handleLogout}
-                                    title="Logout"
-                                >
-                                    <i className="fas fa-sign-out-alt d-md-none"></i>
-                                    <span className="d-none d-md-inline">Logout</span>
-                                </button>
-                            </div>
+                            <button
+                                type="button"
+                                className="editorial-pill-btn logout-pill-btn"
+                                onClick={handleLogout}
+                                title="Logout"
+                            >
+                                <i className="fas fa-sign-out-alt d-md-none"></i>
+                                <span className="d-none d-md-inline">Logout</span>
+                            </button>
                         )}
 
                         <button
