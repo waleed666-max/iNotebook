@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import Swal from 'sweetalert2';
 import noteContext from "../context/notes/noteContext";
 import { getNoteColorStyle } from "../utils/noteColors";
@@ -6,7 +6,8 @@ import { getNoteColorStyle } from "../utils/noteColors";
 const Noteitem = (props) => {
     const context = useContext(noteContext);
     const { deleteNote, darkMode } = context;
-    const { note, updateNote, viewNote } = props;
+    const { note, updateNote, viewNote, index = 0 } = props;
+    const [copied, setCopied] = useState(false);
 
     const { backgroundColor, borderColor } = getNoteColorStyle(note.color, darkMode);
 
@@ -37,6 +38,8 @@ const Noteitem = (props) => {
         e.stopPropagation();
         const text = `${note.title}\n\n${note.description}`;
         navigator.clipboard.writeText(text);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
         props.showAlert("Note copied to clipboard", "success");
     };
 
@@ -47,7 +50,10 @@ const Noteitem = (props) => {
     });
 
     return (
-        <div className="col-md-6">
+        <div
+            className="col-md-6 note-stagger-enter"
+            style={{ animationDelay: `${Math.min(index * 45, 360)}ms` }}
+        >
             <div
                 className="editorial-note-card h-100 d-flex flex-column"
                 onClick={() => viewNote && viewNote(note)}
@@ -103,9 +109,9 @@ const Noteitem = (props) => {
                                 type="button"
                                 className="note-action-btn"
                                 onClick={handleCopy}
-                                title="Copy note"
+                                title={copied ? "Copied!" : "Copy note"}
                             >
-                                <i className="far fa-copy"></i>
+                                <i className={`fas ${copied ? 'fa-check text-success' : 'far fa-copy'}`}></i>
                             </button>
                             <button
                                 type="button"
@@ -132,11 +138,14 @@ const Noteitem = (props) => {
                 .editorial-note-card {
                     border-radius: 16px;
                     cursor: pointer;
-                    transition: transform 0.2s ease, box-shadow 0.2s ease;
+                    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
                 }
                 .editorial-note-card:hover {
-                    transform: translateY(-3px);
-                    box-shadow: 0 10px 24px rgba(24, 22, 21, 0.08);
+                    transform: translateY(-4px);
+                    box-shadow: 0 12px 26px rgba(24, 22, 21, 0.09);
+                }
+                .editorial-note-card:active {
+                    transform: scale(0.985);
                 }
                 [data-bs-theme="dark"] .editorial-note-card:hover {
                     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);

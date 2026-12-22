@@ -125,7 +125,7 @@ const Navbar = () => {
 
                 {/* Mobile Collapsible Nav Links */}
                 {mobileMenuOpen && (
-                    <div className="d-md-none w-100 border-top mt-2 pt-2" style={{ borderColor: "var(--border-subtle)" }}>
+                    <div className="d-md-none w-100 border-top mt-2 pt-2 drawer-slide-down" style={{ borderColor: "var(--border-subtle)" }}>
                         <div className="container pb-1 d-flex flex-wrap align-items-center justify-content-between gap-2">
                             <div className="d-flex gap-2">
                                 <Link
@@ -228,6 +228,9 @@ const Navbar = () => {
                 }
                 .editorial-icon-btn:hover {
                     background-color: var(--bg-pill);
+                }
+                .editorial-icon-btn:active {
+                    transform: scale(0.92);
                 }
                 .editorial-user-pill {
                     display: inline-flex;

@@ -6,7 +6,7 @@ import { NOTE_COLORS, QUICK_TAGS, getNoteColorStyle } from "../utils/noteColors"
 
 const Notes = (props) => {
     const context = useContext(noteContext);
-    const { notes, loadingNotes, getNotes, addNote, editNote, darkMode } = context;
+    const { notes, loadingNotes, notesError, getNotes, addNote, editNote, darkMode } = context;
     const navigate = useNavigate();
 
     const addRef = useRef(null);
@@ -480,7 +480,7 @@ const Notes = (props) => {
             </div>
 
             {/* Main Dashboard */}
-            <div className="container pb-5 mb-4">
+            <div className="container pb-5 mb-4 page-fade-in">
                 {/* Header Row */}
                 <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-3">
                     <div>
@@ -602,6 +602,15 @@ const Notes = (props) => {
                             </div>
                         ))}
                     </div>
+                ) : notesError && notes.length === 0 ? (
+                    <div className="text-center py-5 px-3" style={{ borderRadius: "16px", backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}>
+                        <i className="fas fa-wifi fa-3x mb-3 text-muted opacity-50"></i>
+                        <h4 className="font-serif fw-bold">Unable to load notes</h4>
+                        <p className="text-muted mb-3">The server took too long to respond. Please try again.</p>
+                        <button type="button" className="btn btn-editorial rounded-pill px-4" onClick={getNotes}>
+                            <i className="fas fa-sync-alt me-2"></i>Retry
+                        </button>
+                    </div>
                 ) : filteredNotes.length === 0 ? (
                     <div className="text-center py-5 px-3" style={{ borderRadius: "16px", backgroundColor: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}>
                         <i className="fas fa-book-open fa-3x mb-3 text-muted opacity-50"></i>
@@ -627,9 +636,10 @@ const Notes = (props) => {
                                     <i className="fas fa-thumbtack me-2"></i>Pinned
                                 </h6>
                                 <div className="row g-3 g-md-4">
-                                    {pinnedNotes.map((n) => (
+                                    {pinnedNotes.map((n, idx) => (
                                         <Noteitem
                                             key={n._id}
+                                            index={idx}
                                             updateNote={updateNote}
                                             viewNote={viewNote}
                                             showAlert={props.showAlert}
@@ -648,9 +658,10 @@ const Notes = (props) => {
                                     </h6>
                                 )}
                                 <div className="row g-3 g-md-4">
-                                    {otherNotes.map((n) => (
+                                    {otherNotes.map((n, idx) => (
                                         <Noteitem
                                             key={n._id}
+                                            index={idx}
                                             updateNote={updateNote}
                                             viewNote={viewNote}
                                             showAlert={props.showAlert}

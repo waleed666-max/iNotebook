@@ -123,3 +123,66 @@ i {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
+
+/* Lightweight Editorial Animations */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drawerSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-fade-in {
+  animation: pageFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.note-stagger-enter {
+  animation: fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.drawer-slide-down {
+  animation: drawerSlideDown 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal.fade .modal-dialog {
+  transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out;
+  transform: translateY(12px) scale(0.97);
+}
+
+.modal.show .modal-dialog {
+  transform: translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-fade-in,
+  .note-stagger-enter,
+  .drawer-slide-down {
+    animation: none !important;
+  }
+}

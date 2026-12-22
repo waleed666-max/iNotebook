@@ -1,14 +1,34 @@
 import NoteContext from "./noteContext";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
+
+const NOTES_CACHE_KEY = 'inotebook_notes_cache';
 
 const NoteState = (props) => {
     const host = process.env.REACT_APP_API_URL || "http://localhost:5000";
-    const [notes, setNotes] = useState([]);
-    const [loadingNotes, setLoadingNotes] = useState(false);
+    const [notes, setNotes] = useState(() => {
+        try {
+            const token = localStorage.getItem('token');
+            if (!token) return [];
+            const cached = sessionStorage.getItem(NOTES_CACHE_KEY);
+            return cached ? JSON.parse(cached) : [];
+        } catch {
+            return [];
+        }
+    });
+    const [loadingNotes, setLoadingNotes] = useState(() => Boolean(localStorage.getItem('token')));
+    const [notesError, setNotesError] = useState(false);
     const [user, setUser] = useState(null);
     const [darkMode, setDarkMode] = useState(() => {
         return localStorage.getItem('inotebook_theme') === 'dark';
     });
+
+    const syncCache = (nextNotes) => {
+        try {
+            sessionStorage.setItem(NOTES_CACHE_KEY, JSON.stringify(nextNotes));
+        } catch {
+            // ignore storage quota errors
+        }
+    };
 
     useEffect(() => {
         const theme = darkMode ? 'dark' : 'light';
@@ -44,14 +64,27 @@ const NoteState = (props) => {
     const clearUser = () => {
         setUser(null);
         setNotes([]);
+        setNotesError(false);
+        try {
+            sessionStorage.removeItem(NOTES_CACHE_KEY);
+        } catch {
+            // ignore
+        }
     };
 
-    // Get all Notes
+    const notesCountRef = useRef(notes.length);
+    notesCountRef.current = notes.length;
+
+    // Get all Notes (with 1 automatic retry for serverless cold starts)
     const getNotes = useCallback(async () => {
         const token = localStorage.getItem('token');
         if (!token) return;
-        setLoadingNotes(true);
-        try {
+        if (notesCountRef.current === 0) {
+            setLoadingNotes(true);
+        }
+        setNotesError(false);
+
+        const fetchOnce = async () => {
             const response = await fetch(`${host}/api/notes/fetchallnotes`, {
                 method: 'GET',
                 headers: {
@@ -60,14 +93,26 @@ const NoteState = (props) => {
                 }
             });
             if (!response.ok) {
-                throw new Error('Failed to fetch notes');
+                throw new Error(`HTTP ${response.status}`);
             }
-            const json = await response.json();
+            return response.json();
+        };
+
+        try {
+            let json;
+            try {
+                json = await fetchOnce();
+            } catch {
+                await new Promise((r) => setTimeout(r, 700));
+                json = await fetchOnce();
+            }
             if (Array.isArray(json)) {
                 setNotes(json);
+                syncCache(json);
             }
         } catch (error) {
             console.error("Error fetching notes:", error);
+            setNotesError(true);
         } finally {
             setLoadingNotes(false);
         }
@@ -86,7 +131,11 @@ const NoteState = (props) => {
             });
             if (!response.ok) return false;
             const note = await response.json();
-            setNotes((prev) => isPinned ? [note, ...prev] : [note, ...prev]);
+            setNotes((prev) => {
+                const next = [note, ...prev];
+                syncCache(next);
+                return next;
+            });
             return true;
         } catch (error) {
             console.error("Error adding note:", error);
@@ -106,7 +155,11 @@ const NoteState = (props) => {
             });
             if (!response.ok) return false;
             await response.json();
-            setNotes((prev) => prev.filter((note) => note._id !== id));
+            setNotes((prev) => {
+                const next = prev.filter((note) => note._id !== id);
+                syncCache(next);
+                return next;
+            });
             return true;
         } catch (error) {
             console.error("Error deleting note:", error);
@@ -127,9 +180,11 @@ const NoteState = (props) => {
             });
             if (!response.ok) return false;
             const updatedNote = await response.json();
-            setNotes((prev) =>
-                prev.map((n) => (n._id === id ? updatedNote : n))
-            );
+            setNotes((prev) => {
+                const next = prev.map((n) => (n._id === id ? updatedNote : n));
+                syncCache(next);
+                return next;
+            });
             return true;
         } catch (error) {
             console.error("Error updating note:", error);
@@ -149,9 +204,11 @@ const NoteState = (props) => {
             });
             if (!response.ok) return null;
             const updatedNote = await response.json();
-            setNotes((prev) =>
-                prev.map((n) => (n._id === id ? updatedNote : n))
-            );
+            setNotes((prev) => {
+                const next = prev.map((n) => (n._id === id ? updatedNote : n));
+                syncCache(next);
+                return next;
+            });
             return updatedNote;
         } catch (error) {
             console.error("Error toggling pin:", error);
@@ -163,6 +220,7 @@ const NoteState = (props) => {
         <NoteContext.Provider value={{
             notes,
             loadingNotes,
+            notesError,
             user,
             darkMode,
             toggleDarkMode,

@@ -26,10 +26,19 @@ app.get('/', (req, res) => {
   res.json({ message: 'iNotebook Backend Running!' });
 });
 
+app.use(async (req, res, next) => {
+  try {
+    await connectToMongo();
+    next();
+  } catch (err) {
+    res.status(503).json({ error: 'Database connection failed. Please retry.' });
+  }
+});
+
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/notes', require('./routes/notes'));
 
-connectToMongo();
+connectToMongo().catch((err) => console.error('Initial DB connect error:', err.message));
 
 if (require.main === module) {
   app.listen(port, () => {
