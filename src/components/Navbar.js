@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Swal from 'sweetalert2';
 import noteContext from "../context/notes/noteContext";
@@ -8,12 +8,17 @@ const Navbar = () => {
     const location = useLocation();
     const { user, getUser, clearUser, darkMode, toggleDarkMode } = useContext(noteContext);
     const isLoggedIn = Boolean(localStorage.getItem('token'));
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     useEffect(() => {
         if (isLoggedIn && !user) {
             getUser();
         }
     }, [isLoggedIn, user, getUser]);
+
+    useEffect(() => {
+        setMobileMenuOpen(false);
+    }, [location.pathname]);
 
     const handleLogout = () => {
         Swal.fire({
@@ -79,7 +84,7 @@ const Navbar = () => {
 
                         {!isLoggedIn ? (
                             showAuthButtons && (
-                                <div className="d-flex align-items-center gap-2">
+                                <div className="d-none d-md-flex align-items-center gap-2">
                                     <Link
                                         className="editorial-pill-btn"
                                         to="/login"
@@ -109,34 +114,56 @@ const Navbar = () => {
                         <button
                             className="editorial-icon-btn d-md-none"
                             type="button"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#mobileNavDrawer"
-                            aria-controls="mobileNavDrawer"
-                            aria-expanded="false"
+                            onClick={() => setMobileMenuOpen((prev) => !prev)}
+                            aria-expanded={mobileMenuOpen}
                             aria-label="Toggle navigation"
                         >
-                            <i className="fas fa-bars"></i>
+                            <i className={`fas ${mobileMenuOpen ? 'fa-times' : 'fa-bars'}`}></i>
                         </button>
                     </div>
                 </div>
 
                 {/* Mobile Collapsible Nav Links */}
-                <div className="collapse d-md-none w-100" id="mobileNavDrawer">
-                    <div className="container pt-2 pb-1 d-flex gap-2">
-                        <Link
-                            className={`editorial-nav-link ${location.pathname === "/" ? "active" : ""}`}
-                            to={isLoggedIn ? "/" : "/login"}
-                        >
-                            Home
-                        </Link>
-                        <Link
-                            className={`editorial-nav-link ${location.pathname === "/about" ? "active" : ""}`}
-                            to="/about"
-                        >
-                            About
-                        </Link>
+                {mobileMenuOpen && (
+                    <div className="d-md-none w-100 border-top mt-2 pt-2" style={{ borderColor: "var(--border-subtle)" }}>
+                        <div className="container pb-1 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <div className="d-flex gap-2">
+                                <Link
+                                    className={`editorial-nav-link ${location.pathname === "/" ? "active" : ""}`}
+                                    to={isLoggedIn ? "/" : "/login"}
+                                    onClick={() => setMobileMenuOpen(false)}
+                                >
+                                    Home
+                                </Link>
+                                <Link
+                                    className={`editorial-nav-link ${location.pathname === "/about" ? "active" : ""}`}
+                                    to="/about"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                >
+                                    About
+                                </Link>
+                            </div>
+                            {!isLoggedIn && showAuthButtons && (
+                                <div className="d-flex gap-2">
+                                    <Link
+                                        className="editorial-pill-btn"
+                                        to="/login"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                    >
+                                        Login
+                                    </Link>
+                                    <Link
+                                        className="editorial-pill-btn btn-editorial-sm"
+                                        to="/signup"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                    >
+                                        Sign Up
+                                    </Link>
+                                </div>
+                            )}
+                        </div>
                     </div>
-                </div>
+                )}
             </nav>
 
             <style>{`
