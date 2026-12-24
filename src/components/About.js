@@ -1,5 +1,6 @@
 import React from "react";
 import { isNativeApp } from "../utils/nativeNotifications";
+import { APP_VERSION } from "../utils/appVersion";
 
 const APK_DOWNLOAD_URL = "https://github.com/waleed666-max/iNotebook/releases/download/latest/iNotebook.apk";
 
@@ -216,7 +217,7 @@ const About = () => {
         </div>
 
         <p className="text-white mb-0 opacity-75 font-mono" style={{ fontSize: "0.78rem" }}>
-          © 2026 · 01w666 · All Rights Reserved
+          © 2026 · 01w666 · v{APP_VERSION} · All Rights Reserved
         </p>
       </div>
 
@@ -238,7 +239,19 @@ const About = () => {
                 Apple does not allow direct file downloads outside the App Store, so you can install iNotebook directly from Safari:
               </p>
               <ol className="small ps-3 mb-0 d-flex flex-column gap-2">
-                <li>Open <strong>i-noteboook.vercel.app</strong> in <strong>Safari</strong> on your iPhone/iPad.</li>
+                <li>
+                  Open{" "}
+                  <a
+                    href="https://i-noteboook.vercel.app/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="fw-bold text-decoration-underline"
+                    style={{ color: "var(--accent)" }}
+                  >
+                    i-noteboook.vercel.app
+                  </a>{" "}
+                  in <strong>Safari</strong> on your iPhone/iPad.
+                </li>
                 <li>Tap the <strong>Share</strong> button <i className="fas fa-share-square mx-1 text-primary"></i> at the bottom.</li>
                 <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
               </ol>
