@@ -186,3 +186,47 @@ i {
     animation: none !important;
   }
 }
+
+@keyframes rgbGradientFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.rgb-text-flow {
+  background: linear-gradient(
+    125deg,
+    rgb(99, 102, 241),
+    rgb(236, 72, 153),
+    rgb(14, 165, 233),
+    rgb(16, 185, 129)
+  );
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
+  animation: rgbGradientFlow 10s ease infinite;
+}
+
+.btn-rgb-flow {
+  background: linear-gradient(
+    125deg,
+    rgb(79, 70, 229),
+    rgb(147, 51, 234),
+    rgb(236, 72, 153),
+    rgb(14, 165, 233)
+  );
+  background-size: 300% 300%;
+  border: none;
+  color: #ffffff !important;
+  font-weight: 600;
+  animation: rgbGradientFlow 12s ease infinite;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-rgb-flow:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(147, 51, 234, 0.35);
+  color: #ffffff !important;
+}

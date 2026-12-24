@@ -612,13 +612,14 @@ const Notes = (props) => {
             </div>
 
             {/* Main Dashboard */}
-            <div className="container pb-5 mb-4 page-fade-in">
+            <div className="container pb-5 mb-4 page-fade-in position-relative">
+                <div className="home-rgb-glow" aria-hidden="true"></div>
                 {/* Header Row */}
                 <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-3">
                     <div>
                         <div className="eyebrow-label mb-1">Personal Notebook</div>
                         <h1 className="font-serif fw-bold mb-1 dashboard-heading">
-                            Your Notes ({filteredNotes.length})
+                            Your Notes <span className="rgb-text-flow">({filteredNotes.length})</span>
                         </h1>
                         <p className="mb-0 dashboard-subtitle">
                             {notes.filter((n) => n.isPinned).length} pinned · {notes.length} total notes across {totalTagsCount} {totalTagsCount === 1 ? 'tag' : 'tags'}
@@ -649,7 +650,7 @@ const Notes = (props) => {
                         </div>
                         <button
                             type="button"
-                            className="btn btn-editorial rounded-pill px-4 py-2 text-nowrap"
+                            className="btn btn-rgb-flow rounded-pill px-4 py-2 text-nowrap shadow-sm"
                             onClick={openAddModal}
                         >
                             <i className="fas fa-plus me-2"></i>New Note
@@ -810,7 +811,7 @@ const Notes = (props) => {
             {/* Mobile Floating Action Button */}
             <button
                 type="button"
-                className="btn btn-editorial rounded-pill mobile-fab d-md-none shadow-lg"
+                className="btn btn-rgb-flow rounded-pill mobile-fab d-md-none shadow-lg"
                 onClick={openAddModal}
             >
                 <i className="fas fa-plus me-2"></i>New Note
@@ -824,6 +825,17 @@ const Notes = (props) => {
             />
 
             <style>{`
+                .home-rgb-glow {
+                    position: absolute;
+                    top: -24px;
+                    left: 0;
+                    width: 280px;
+                    height: 110px;
+                    background: radial-gradient(circle, rgba(147, 51, 234, 0.16), rgba(14, 165, 233, 0.08), transparent 70%);
+                    filter: blur(26px);
+                    pointer-events: none;
+                    z-index: -1;
+                }
                 .dashboard-heading {
                     font-size: 2rem;
                     color: var(--text-primary);
@@ -855,8 +867,8 @@ const Notes = (props) => {
                     min-width: 220px;
                 }
                 .editorial-search-input:focus {
-                    border-color: var(--accent);
-                    box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.12);
+                    border-color: rgb(147, 51, 234);
+                    box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.14);
                 }
                 .editorial-search-clear {
                     position: absolute;
@@ -939,10 +951,21 @@ const Notes = (props) => {
                     z-index: 1020;
                     padding: 11px 20px;
                     font-size: 0.92rem;
-                    box-shadow: 0 8px 24px rgba(194, 65, 12, 0.35) !important;
+                    box-shadow: 0 10px 26px rgba(147, 51, 234, 0.35) !important;
                 }
                 @media (max-width: 767px) {
-                    .dashboard-heading { font-size: 1.65rem; }
+                    .home-rgb-glow {
+                    position: absolute;
+                    top: -24px;
+                    left: 0;
+                    width: 280px;
+                    height: 110px;
+                    background: radial-gradient(circle, rgba(147, 51, 234, 0.16), rgba(14, 165, 233, 0.08), transparent 70%);
+                    filter: blur(26px);
+                    pointer-events: none;
+                    z-index: -1;
+                }
+                .dashboard-heading { font-size: 1.65rem; }
                     .editorial-search-input { min-width: 0; width: 100%; }
                 }
             `}</style>

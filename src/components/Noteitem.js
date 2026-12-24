@@ -153,19 +153,19 @@ const Noteitem = (props) => {
 
             <style>{`
                 .editorial-note-card {
-                    border-radius: 16px;
+                    border-radius: 18px;
                     cursor: pointer;
-                    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+                    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
                 }
                 .editorial-note-card:hover {
                     transform: translateY(-4px);
-                    box-shadow: 0 12px 26px rgba(24, 22, 21, 0.09);
+                    box-shadow: 0 14px 30px rgba(79, 70, 229, 0.12);
                 }
                 .editorial-note-card:active {
                     transform: scale(0.985);
                 }
                 [data-bs-theme="dark"] .editorial-note-card:hover {
-                    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+                    box-shadow: 0 14px 30px rgba(147, 51, 234, 0.2);
                 }
                 .note-card-title {
                     font-size: 1.15rem;
