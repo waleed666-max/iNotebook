@@ -176,38 +176,82 @@ const About = () => {
       </div>
 
       {/* Call to Action */}
-      <div className="text-center mt-5 p-5 rounded-4" style={{ 
+      <div className="text-center mt-5 p-4 p-md-5 rounded-4 cta-card-editorial" style={{ 
         backgroundColor: "var(--accent)"
       }}>
-        <h3 className="text-white fw-bold mb-3">Ready to Get Started?</h3>
-        <p className="text-white mb-4">Start organizing your thoughts today!</p>
+        <h3 className="text-white font-serif fw-bold mb-2">Ready to Get Started?</h3>
+        <p className="text-white opacity-90 mb-4">Organize your thoughts &amp; reminders anywhere!</p>
+
         {!isNativeApp() && (
-          <div className="mb-3">
+          <div className="d-flex flex-column flex-sm-row justify-content-center align-items-center gap-2 mb-3">
             <a
               href={APK_DOWNLOAD_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-light rounded-pill px-4 py-2 fw-semibold shadow-sm"
+              className="btn btn-light rounded-pill px-4 py-2 fw-semibold shadow-sm cta-pill-btn text-nowrap"
               style={{ color: "var(--accent)" }}
             >
-              <i className="fab fa-android me-2"></i>Download Android App (.apk)
+              <i className="fab fa-android me-2"></i>Android App (.apk)
             </a>
+            <button
+              type="button"
+              className="btn btn-outline-light rounded-pill px-4 py-2 fw-semibold cta-pill-btn text-nowrap"
+              data-bs-toggle="modal"
+              data-bs-target="#iosInstallModal"
+            >
+              <i className="fab fa-apple me-2"></i>iPhone / iPad Guide
+            </button>
           </div>
         )}
-        <div className="mb-3">
+
+        <div className="d-flex justify-content-center mb-3">
           <a
             href="https://waleed-portfolio-taupe.vercel.app/"
             target="_blank"
             rel="noopener noreferrer"
-            className="btn btn-outline-light rounded-pill px-4 py-2 fw-semibold"
+            className="btn btn-dark bg-opacity-25 border-0 rounded-pill px-4 py-2 fw-medium cta-pill-btn text-nowrap text-white"
+            style={{ backgroundColor: "rgba(0, 0, 0, 0.22)" }}
           >
-            <i className="fas fa-user-tie me-2"></i>Built by 01w666 · Visit Portfolio
-            <i className="fas fa-external-link-alt ms-2" style={{ fontSize: "0.8rem" }}></i>
+            <i className="fas fa-user-tie me-2"></i>Built by 01w666 · Portfolio
+            <i className="fas fa-external-link-alt ms-2" style={{ fontSize: "0.75rem" }}></i>
           </a>
         </div>
-        <h5 className="text-white mb-0 opacity-90">
-          ©2026 | 01w666 | All Rights Reserved.
-        </h5>
+
+        <p className="text-white mb-0 opacity-75 font-mono" style={{ fontSize: "0.78rem" }}>
+          © 2026 · 01w666 · All Rights Reserved
+        </p>
+      </div>
+
+      {/* iOS Install Guide Modal */}
+      <div className="modal fade" id="iosInstallModal" tabIndex="-1" aria-labelledby="iosInstallModalLabel" aria-hidden="true">
+        <div className="modal-dialog modal-dialog-centered">
+          <div className="modal-content shadow-lg" style={{ borderRadius: "18px", border: "1px solid var(--border-subtle)" }}>
+            <div className="modal-header border-0 pb-1">
+              <div>
+                <div className="eyebrow-label mb-1">iPhone &amp; iPad</div>
+                <h5 className="modal-title font-serif fw-bold mb-0" id="iosInstallModalLabel">
+                  Install iNotebook on iOS
+                </h5>
+              </div>
+              <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div className="modal-body pt-2">
+              <p className="text-muted small mb-3">
+                Apple does not allow direct file downloads outside the App Store, so you can install iNotebook directly from Safari:
+              </p>
+              <ol className="small ps-3 mb-0 d-flex flex-column gap-2">
+                <li>Open <strong>i-noteboook.vercel.app</strong> in <strong>Safari</strong> on your iPhone/iPad.</li>
+                <li>Tap the <strong>Share</strong> button <i className="fas fa-share-square mx-1 text-primary"></i> at the bottom.</li>
+                <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+              </ol>
+            </div>
+            <div className="modal-footer border-0 pt-2">
+              <button type="button" className="btn btn-editorial rounded-pill px-4 btn-sm" data-bs-dismiss="modal">
+                Got it
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Enhanced Hover Effect CSS */}
@@ -267,6 +311,17 @@ const About = () => {
         .badge:hover {
           transform: translateY(-2px);
           box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .cta-pill-btn {
+          font-size: 0.9rem;
+        }
+
+        @media (max-width: 575px) {
+          .cta-pill-btn {
+            width: 100%;
+            max-width: 260px;
+          }
         }
       `}</style>
 
