@@ -4,6 +4,7 @@ import Navbar from './components/Navbar';
 import  Home  from './components/Home';
 import  About  from './components/About';
 import Alert from './components/Alert';
+import UpdateModal from './components/UpdateModal';
 import Login from './components/Login';
 import Signup from './components/Signup';
 import  { useState } from 'react';
@@ -36,6 +37,7 @@ function App() {
     <Router>
       <Navbar />
       <Alert alert={alert} />
+      <UpdateModal />
       <div className="container">
 
       <Routes>
