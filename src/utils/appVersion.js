@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.0.1";
+export const APP_VERSION = "1.0.2";
 
 export const VERSION_CHECK_URL = "https://i-noteboook.vercel.app/version.json";
 
