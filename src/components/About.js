@@ -176,9 +176,7 @@ const About = () => {
       </div>
 
       {/* Call to Action */}
-      <div className="text-center mt-5 p-4 p-md-5 rounded-4 cta-card-editorial shadow-lg" style={{ 
-        background: "linear-gradient(135deg, rgb(79, 70, 229) 0%, rgb(147, 51, 234) 50%, rgb(236, 72, 153) 100%)"
-      }}>
+      <div className="text-center mt-5 p-4 p-md-5 rounded-4 cta-card-editorial shadow-lg">
         <h3 className="text-white font-serif fw-bold mb-2">Ready to Get Started?</h3>
         <p className="text-white opacity-90 mb-4">Organize your thoughts &amp; reminders anywhere!</p>
 
@@ -191,7 +189,7 @@ const About = () => {
               className="btn btn-light rounded-pill px-4 py-2 fw-semibold shadow-sm cta-pill-btn text-nowrap"
               style={{ color: "rgb(79, 70, 229)" }}
             >
-              <i className="fab fa-android me-2"></i>Android App (.apk)
+              <i className="fab fa-android me-2"></i>Download Android App
             </a>
             <button
               type="button"
@@ -311,6 +309,25 @@ const About = () => {
         .badge:hover {
           transform: translateY(-2px);
           box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .cta-card-editorial {
+          background: linear-gradient(
+            125deg,
+            rgb(79, 70, 229),
+            rgb(147, 51, 234),
+            rgb(236, 72, 153),
+            rgb(14, 165, 233),
+            rgb(16, 185, 129)
+          );
+          background-size: 320% 320%;
+          animation: rgbGradientFlow 14s ease infinite;
+        }
+
+        @keyframes rgbGradientFlow {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
         }
 
         .cta-pill-btn {
