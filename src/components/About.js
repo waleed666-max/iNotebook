@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import { isNativeApp } from "../utils/nativeNotifications";
 import { APP_VERSION } from "../utils/appVersion";
 
@@ -231,8 +232,8 @@ const About = () => {
         </div>
       </div>
 
-      {/* iOS Install Guide Modal (React-controlled for 100% mobile reliability) */}
-      {showIosModal && (
+      {/* iOS Install Guide Modal (Portal to document.body so fixed centering works at any scroll position) */}
+      {showIosModal && createPortal(
         <div
           className="ios-guide-backdrop"
           role="dialog"
@@ -287,7 +288,31 @@ const About = () => {
               </button>
             </div>
           </div>
-        </div>
+          <style>{`
+            .ios-guide-backdrop {
+              position: fixed;
+              inset: 0;
+              background: rgba(18, 17, 16, 0.68);
+              backdrop-filter: blur(4px);
+              z-index: 2050;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              padding: 16px;
+            }
+            .ios-guide-dialog {
+              width: 100%;
+              max-width: 420px;
+              border-radius: 20px;
+              background-color: var(--bg-surface);
+              color: var(--text-primary);
+              border: 1px solid var(--border-subtle);
+              padding: 24px 22px 20px;
+              animation: fadeSlideUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+            }
+          `}</style>
+        </div>,
+        document.body
       )}
 
       <style>{`
