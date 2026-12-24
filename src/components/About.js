@@ -16,11 +16,11 @@ const TECH_STACK = [
 ];
 
 const KEY_FEATURES = [
-  "Offline-first notes with automatic cloud sync",
-  "Scheduled reminder alarms with custom ringtones",
-  "Color-coded cards, pinning, search & tag filters",
+  "Offline-first notes with auto cloud sync",
+  "Scheduled alarms with custom ringtones",
+  "Color cards, pinning, search & tag filters",
   "Editorial Light & Dark theme modes",
-  "Installable Android app & iOS Safari PWA",
+  "Android native app & iOS Safari PWA",
 ];
 
 const About = () => {
@@ -80,9 +80,11 @@ const About = () => {
               </div>
               <ul className="list-unstyled mb-0 d-flex flex-column gap-2">
                 {KEY_FEATURES.map((feat) => (
-                  <li key={feat} className="d-flex align-items-start gap-2 text-muted small" style={{ lineHeight: 1.5 }}>
-                    <i className="fas fa-check-circle text-success mt-1 flex-shrink-0"></i>
-                    <span>{feat}</span>
+                  <li key={feat} className="feature-row-item d-flex align-items-center gap-2 text-muted small">
+                    <span className="feature-check-badge flex-shrink-0">
+                      <i className="fas fa-check"></i>
+                    </span>
+                    <span style={{ color: "var(--text-primary)", opacity: 0.85 }}>{feat}</span>
                   </li>
                 ))}
               </ul>
@@ -128,12 +130,12 @@ const About = () => {
                 </div>
                 <h5 className="font-serif mb-0 fw-bold">Built With</h5>
               </div>
-              <div className="d-flex flex-wrap gap-2">
+              <div className="tech-grid">
                 {TECH_STACK.map((tech) => (
-                  <span key={tech.name} className="tech-glass-pill font-mono">
-                    <i className={`${tech.icon} me-2`} style={{ color: tech.color }}></i>
-                    {tech.name}
-                  </span>
+                  <div key={tech.name} className="tech-glass-pill font-mono">
+                    <i className={`${tech.icon} me-2 flex-shrink-0`} style={{ color: tech.color }}></i>
+                    <span className="text-truncate">{tech.name}</span>
+                  </div>
                 ))}
               </div>
             </div>
@@ -347,12 +349,34 @@ const About = () => {
         .about-rgb-card:hover .icon-box {
           transform: rotate(6deg) scale(1.08);
         }
-        .tech-glass-pill {
+        .feature-row-item {
+          padding: 6px 10px;
+          border-radius: 10px;
+          background-color: var(--bg-pill);
+          line-height: 1.35;
+        }
+        .feature-check-badge {
+          width: 20px;
+          height: 20px;
+          border-radius: 50%;
+          background-color: rgba(16, 185, 129, 0.16);
+          color: #10b981;
           display: inline-flex;
           align-items: center;
-          padding: 6px 12px;
-          border-radius: 50px;
-          font-size: 0.78rem;
+          justify-content: center;
+          font-size: 0.65rem;
+        }
+        .tech-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+        }
+        .tech-glass-pill {
+          display: flex;
+          align-items: center;
+          padding: 9px 12px;
+          border-radius: 12px;
+          font-size: 0.8rem;
           font-weight: 500;
           background-color: var(--bg-pill);
           color: var(--text-primary);
