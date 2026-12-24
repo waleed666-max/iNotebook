@@ -216,8 +216,11 @@ const About = () => {
           </a>
         </div>
 
-        <p className="text-white mb-0 opacity-75 font-mono" style={{ fontSize: "0.78rem" }}>
-          © 2026 · 01w666 · v{APP_VERSION} · All Rights Reserved
+        <p className="text-white mb-1 opacity-75 font-mono" style={{ fontSize: "0.78rem" }}>
+          © 2026 · 01w666 · All Rights Reserved
+        </p>
+        <p className="text-white mb-0 opacity-75 font-mono" style={{ fontSize: "0.74rem" }}>
+          Version {APP_VERSION}
         </p>
       </div>
 
@@ -245,8 +248,7 @@ const About = () => {
                     href="https://i-noteboook.vercel.app/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="fw-bold text-decoration-underline"
-                    style={{ color: "var(--accent)" }}
+                    className="fw-bold text-decoration-underline text-primary"
                   >
                     i-noteboook.vercel.app
                   </a>{" "}
