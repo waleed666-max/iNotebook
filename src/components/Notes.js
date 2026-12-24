@@ -1,12 +1,22 @@
 import React, { useContext, useEffect, useState, useRef, useMemo } from 'react';
 import noteContext from "../context/notes/noteContext";
 import Noteitem from './Noteitem';
+import AlarmModal from './AlarmModal';
 import { useNavigate } from "react-router-dom";
 import { NOTE_COLORS, QUICK_TAGS, getNoteColorStyle } from "../utils/noteColors";
+import { RINGTONES, playRingtoneOnce } from "../utils/alarmAudio";
+
+const toLocalInputValue = (isoStr) => {
+    if (!isoStr) return "";
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return "";
+    const offset = d.getTimezoneOffset() * 60000;
+    return new Date(d.getTime() - offset).toISOString().slice(0, 16);
+};
 
 const Notes = (props) => {
     const context = useContext(noteContext);
-    const { notes, loadingNotes, notesError, getNotes, addNote, editNote, darkMode } = context;
+    const { notes, loadingNotes, notesError, getNotes, addNote, editNote, darkMode, activeAlarmNote, dismissReminder, snoozeReminder } = context;
     const navigate = useNavigate();
 
     const addRef = useRef(null);
@@ -21,7 +31,9 @@ const Notes = (props) => {
         description: "",
         tag: "",
         color: "default",
-        isPinned: false
+        isPinned: false,
+        reminderAt: "",
+        reminderTone: "chime"
     });
     const [savingNew, setSavingNew] = useState(false);
 
@@ -31,7 +43,9 @@ const Notes = (props) => {
         edescription: "",
         etag: "",
         ecolor: "default",
-        eisPinned: false
+        eisPinned: false,
+        ereminderAt: "",
+        ereminderTone: "chime"
     });
     const [selectedNote, setSelectedNote] = useState(null);
     const [searchQuery, setSearchQuery] = useState("");
@@ -54,16 +68,19 @@ const Notes = (props) => {
     const handleAddSubmit = async (e) => {
         e.preventDefault();
         setSavingNew(true);
+        const reminderIso = newNote.reminderAt ? new Date(newNote.reminderAt).toISOString() : null;
         const ok = await addNote(
             newNote.title.trim(),
             newNote.description.trim(),
             newNote.tag.trim() || "General",
             newNote.color,
-            newNote.isPinned
+            newNote.isPinned,
+            reminderIso,
+            newNote.reminderTone
         );
         setSavingNew(false);
         if (ok) {
-            setNewNote({ title: "", description: "", tag: "", color: "default", isPinned: false });
+            setNewNote({ title: "", description: "", tag: "", color: "default", isPinned: false, reminderAt: "", reminderTone: "chime" });
             addCloseRef.current.click();
             props.showAlert("Note Added Successfully", "success");
         } else {
@@ -78,7 +95,9 @@ const Notes = (props) => {
             edescription: currentNote.description,
             etag: currentNote.tag || "General",
             ecolor: currentNote.color || "default",
-            eisPinned: Boolean(currentNote.isPinned)
+            eisPinned: Boolean(currentNote.isPinned),
+            ereminderAt: toLocalInputValue(currentNote.reminderAt),
+            ereminderTone: currentNote.reminderTone || "chime"
         });
         ref.current.click();
     };
@@ -89,13 +108,17 @@ const Notes = (props) => {
     };
 
     const handleUpdateSubmit = async () => {
+        const reminderIso = note.ereminderAt ? new Date(note.ereminderAt).toISOString() : null;
         const ok = await editNote(
             note.id,
             note.etitle.trim(),
             note.edescription.trim(),
             note.etag.trim() || "General",
             note.ecolor,
-            note.eisPinned
+            note.eisPinned,
+            reminderIso,
+            note.ereminderTone,
+            reminderIso ? false : undefined
         );
         refClose.current.click();
         if (ok) {
@@ -248,6 +271,45 @@ const Notes = (props) => {
                                         ))}
                                     </div>
                                 </div>
+
+                                <div className="mb-3">
+                                    <label className="form-label fw-semibold small d-block mb-1">
+                                        <i className="fas fa-bell me-1 text-warning"></i>Reminder Alarm (Optional)
+                                    </label>
+                                    <div className="row g-2">
+                                        <div className="col-sm-7">
+                                            <input
+                                                type="datetime-local"
+                                                className="form-control form-control-sm"
+                                                value={newNote.reminderAt}
+                                                onChange={(e) => setNewNote({ ...newNote, reminderAt: e.target.value })}
+                                                style={{ borderRadius: "10px" }}
+                                            />
+                                        </div>
+                                        <div className="col-sm-5 d-flex gap-1">
+                                            <select
+                                                className="form-select form-select-sm"
+                                                value={newNote.reminderTone}
+                                                onChange={(e) => setNewNote({ ...newNote, reminderTone: e.target.value })}
+                                                style={{ borderRadius: "10px" }}
+                                            >
+                                                {RINGTONES.map((t) => (
+                                                    <option key={t.id} value={t.id}>{t.label}</option>
+                                                ))}
+                                            </select>
+                                            <button
+                                                type="button"
+                                                className="btn btn-sm btn-outline-secondary"
+                                                onClick={() => playRingtoneOnce(newNote.reminderTone)}
+                                                title="Test ringtone"
+                                                style={{ borderRadius: "10px" }}
+                                            >
+                                                <i className="fas fa-volume-up"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
                                     <div>
                                         <label className="form-label fw-semibold small d-block mb-1">Card Theme</label>
@@ -453,6 +515,56 @@ const Notes = (props) => {
                                         style={{ borderRadius: "10px" }}
                                     />
                                 </div>
+                                <div className="mb-3">
+                                    <label className="form-label fw-semibold small d-block mb-1">
+                                        <i className="fas fa-bell me-1 text-warning"></i>Reminder Alarm (Optional)
+                                    </label>
+                                    <div className="row g-2">
+                                        <div className="col-sm-7">
+                                            <div className="input-group input-group-sm">
+                                                <input
+                                                    type="datetime-local"
+                                                    className="form-control"
+                                                    value={note.ereminderAt}
+                                                    onChange={(e) => setNote({ ...note, ereminderAt: e.target.value })}
+                                                    style={{ borderRadius: note.ereminderAt ? "10px 0 0 10px" : "10px" }}
+                                                />
+                                                {note.ereminderAt && (
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-outline-secondary"
+                                                        onClick={() => setNote({ ...note, ereminderAt: "" })}
+                                                        title="Clear reminder"
+                                                    >
+                                                        <i className="fas fa-times"></i>
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </div>
+                                        <div className="col-sm-5 d-flex gap-1">
+                                            <select
+                                                className="form-select form-select-sm"
+                                                value={note.ereminderTone}
+                                                onChange={(e) => setNote({ ...note, ereminderTone: e.target.value })}
+                                                style={{ borderRadius: "10px" }}
+                                            >
+                                                {RINGTONES.map((t) => (
+                                                    <option key={t.id} value={t.id}>{t.label}</option>
+                                                ))}
+                                            </select>
+                                            <button
+                                                type="button"
+                                                className="btn btn-sm btn-outline-secondary"
+                                                onClick={() => playRingtoneOnce(note.ereminderTone)}
+                                                title="Test ringtone"
+                                                style={{ borderRadius: "10px" }}
+                                            >
+                                                <i className="fas fa-volume-up"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
                                     <div>
                                         <label className="form-label fw-semibold small d-block mb-1">Card Theme</label>
@@ -703,6 +815,13 @@ const Notes = (props) => {
             >
                 <i className="fas fa-plus me-2"></i>New Note
             </button>
+
+            {/* Active Reminder Alarm Popup */}
+            <AlarmModal
+                note={activeAlarmNote}
+                onDismiss={dismissReminder}
+                onSnooze={snoozeReminder}
+            />
 
             <style>{`
                 .dashboard-heading {

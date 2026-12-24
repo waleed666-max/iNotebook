@@ -94,6 +94,23 @@ const Noteitem = (props) => {
                         {note.description}
                     </p>
 
+                    {note.reminderAt && !note.reminderFired && (
+                        <div className="mb-2">
+                            <span
+                                className="note-reminder-pill font-mono"
+                                style={{ borderColor }}
+                            >
+                                <i className="fas fa-bell me-1"></i>
+                                {new Date(note.reminderAt).toLocaleString('en-US', {
+                                    month: 'short',
+                                    day: 'numeric',
+                                    hour: 'numeric',
+                                    minute: '2-digit'
+                                })}
+                            </span>
+                        </div>
+                    )}
+
                     {/* Footer */}
                     <div
                         className="d-flex justify-content-between align-items-center pt-3 mt-auto"
@@ -195,6 +212,17 @@ const Noteitem = (props) => {
                 .note-card-date {
                     color: var(--text-muted);
                     font-size: 0.75rem;
+                }
+                .note-reminder-pill {
+                    display: inline-flex;
+                    align-items: center;
+                    background-color: rgba(194, 65, 12, 0.1);
+                    color: var(--accent);
+                    border: 1px solid;
+                    border-radius: 50px;
+                    padding: 2px 9px;
+                    font-size: 0.7rem;
+                    font-weight: 500;
                 }
                 .note-action-btn {
                     background: transparent;

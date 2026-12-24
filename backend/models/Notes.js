@@ -26,6 +26,18 @@ const NotesSchema = new Schema({
     type: Boolean,
     default: false
   },
+  reminderAt: {
+    type: Date,
+    default: null
+  },
+  reminderTone: {
+    type: String,
+    default: "chime"
+  },
+  reminderFired: {
+    type: Boolean,
+    default: false
+  },
   date: {
     type: Date,
     default: Date.now

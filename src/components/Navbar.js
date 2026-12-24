@@ -7,7 +7,7 @@ import noteContext from "../context/notes/noteContext";
 const Navbar = () => {
     const navigate = useNavigate();
     const location = useLocation();
-    const { user, getUser, clearUser, darkMode, toggleDarkMode } = useContext(noteContext);
+    const { user, getUser, clearUser, darkMode, toggleDarkMode, isOnline, syncing, pendingSyncCount } = useContext(noteContext);
     const isLoggedIn = Boolean(localStorage.getItem('token'));
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -73,6 +73,17 @@ const Navbar = () => {
 
                     {/* Right Controls */}
                     <div className="d-flex align-items-center gap-2">
+                        {(!isOnline || syncing || pendingSyncCount > 0) && (
+                            <span
+                                className={`editorial-status-pill font-mono ${!isOnline ? 'status-offline' : 'status-syncing'}`}
+                                title={!isOnline ? 'Offline mode: changes saved locally' : 'Syncing offline changes...'}
+                            >
+                                <i className={`fas ${!isOnline ? 'fa-wifi' : 'fa-sync-alt fa-spin'} me-1`}></i>
+                                <span className="d-none d-sm-inline">
+                                    {!isOnline ? 'Offline' : syncing ? 'Syncing' : `${pendingSyncCount} Pending`}
+                                </span>
+                            </span>
+                        )}
                         <button
                             type="button"
                             className="editorial-icon-btn"
@@ -282,6 +293,24 @@ const Navbar = () => {
                 .btn-editorial-sm:hover {
                     background-color: var(--accent-hover);
                     border-color: var(--accent-hover);
+                }
+                .editorial-status-pill {
+                    padding: 4px 10px;
+                    border-radius: 50px;
+                    font-size: 0.72rem;
+                    font-weight: 600;
+                    display: inline-flex;
+                    align-items: center;
+                }
+                .status-offline {
+                    background-color: rgba(239, 68, 68, 0.14);
+                    color: #ef4444;
+                    border: 1px solid rgba(239, 68, 68, 0.3);
+                }
+                .status-syncing {
+                    background-color: rgba(245, 158, 11, 0.14);
+                    color: #d97706;
+                    border: 1px solid rgba(245, 158, 11, 0.3);
                 }
                 @media (max-width: 767px) {
                     .editorial-navbar-wrap {

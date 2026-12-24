@@ -22,7 +22,7 @@ router.post('/addnote', fetchuser, [
     body('description', 'description must be at least 5 characters').isLength({ min: 5 }),
 ], async (req, res) => {
     try {
-        const { title, description, tag, color, isPinned } = req.body;
+        const { title, description, tag, color, isPinned, reminderAt, reminderTone } = req.body;
 
         const errors = validationResult(req);
         if (!errors.isEmpty()) {
@@ -35,6 +35,9 @@ router.post('/addnote', fetchuser, [
             tag: tag && tag.trim() ? tag.trim() : "General",
             color: color || "default",
             isPinned: Boolean(isPinned),
+            reminderAt: reminderAt ? new Date(reminderAt) : null,
+            reminderTone: reminderTone || "chime",
+            reminderFired: false,
             user: req.user.id
         });
         const savedNotes = await note.save();
@@ -48,13 +51,16 @@ router.post('/addnote', fetchuser, [
 // ROUTE 3: Update an existing Note using : PUT "/api/notes/updatenote/:id". Login required
 router.put('/updatenote/:id', fetchuser, async (req, res) => {
     try {
-        const { title, description, tag, color, isPinned } = req.body;
+        const { title, description, tag, color, isPinned, reminderAt, reminderTone, reminderFired } = req.body;
         const newNote = {};
         if (title !== undefined) newNote.title = title;
         if (description !== undefined) newNote.description = description;
         if (tag !== undefined) newNote.tag = tag && tag.trim() ? tag.trim() : "General";
         if (color !== undefined) newNote.color = color;
         if (isPinned !== undefined) newNote.isPinned = Boolean(isPinned);
+        if (reminderAt !== undefined) newNote.reminderAt = reminderAt ? new Date(reminderAt) : null;
+        if (reminderTone !== undefined) newNote.reminderTone = reminderTone || "chime";
+        if (reminderFired !== undefined) newNote.reminderFired = Boolean(reminderFired);
 
         let note = await Notes.findById(req.params.id);
         if (!note) {
