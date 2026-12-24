@@ -4,180 +4,182 @@ import { APP_VERSION } from "../utils/appVersion";
 
 const APK_DOWNLOAD_URL = "https://github.com/waleed666-max/iNotebook/releases/download/latest/iNotebook.apk";
 
+const TECH_STACK = [
+  { name: "React", icon: "fab fa-react", color: "#38bdf8" },
+  { name: "Node.js", icon: "fab fa-node-js", color: "#22c55e" },
+  { name: "Express", icon: "fas fa-server", color: "#f59e0b" },
+  { name: "MongoDB", icon: "fas fa-database", color: "#10b981" },
+  { name: "Capacitor", icon: "fas fa-mobile-alt", color: "#6366f1" },
+  { name: "Offline PWA", icon: "fas fa-wifi", color: "#ec4899" },
+  { name: "JWT Auth", icon: "fas fa-key", color: "#a855f7" },
+  { name: "Bootstrap", icon: "fab fa-bootstrap", color: "#8b5cf6" },
+];
+
+const KEY_FEATURES = [
+  "Offline-first notes with automatic cloud sync",
+  "Scheduled reminder alarms with custom ringtones",
+  "Color-coded cards, pinning, search & tag filters",
+  "Editorial Light & Dark theme modes",
+  "Installable Android app & iOS Safari PWA",
+];
+
 const About = () => {
   return (
-    <div className="container about-page-container">
-
+    <div className="container about-page-container page-fade-in">
       {/* Hero Section */}
-      <div className="text-center mb-5">
-        <div className="eyebrow-label mb-2">Personal Cloud Notebook</div>
+      <div className="about-hero text-center mb-5 position-relative">
+        <div className="hero-rgb-glow" aria-hidden="true"></div>
+        <div className="eyebrow-label mb-2">Personal Cloud &amp; Offline Notebook</div>
         <h1 className="display-5 font-serif fw-bold mb-3" style={{ color: "var(--text-primary)" }}>
-          About iNotebook
+          About <span className="rgb-text-flow">iNotebook</span>
         </h1>
-        <p className="lead text-muted">
-          Your personal cloud-based notebook for organizing thoughts and ideas
+        <p className="lead text-muted mx-auto" style={{ maxWidth: "600px" }}>
+          Your personal cloud &amp; offline notebook for organizing thoughts, tasks, and smart reminders — anywhere.
         </p>
       </div>
 
       {/* Main Grid Layout */}
       <div className="row g-4">
-        
         {/* Card 1 - What is iNotebook */}
-        <div className="col-md-6">
-          <div className="card h-100 border-0 shadow-lg hover-card" style={{ borderLeft: "4px solid #667eea" }}>
-            <div className="card-body p-4">
+        <div className="col-md-6 note-stagger-enter" style={{ animationDelay: "40ms" }}>
+          <div className="about-rgb-card h-100">
+            <div className="about-rgb-card-inner p-4 h-100">
               <div className="d-flex align-items-center mb-3">
-                <div className="icon-box me-3" style={{ 
-                  background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                <div className="icon-box me-3" style={{
+                  background: "linear-gradient(135deg, rgb(79, 70, 229), rgb(147, 51, 234))",
                   borderRadius: "12px",
-                  padding: "12px",
+                  padding: "11px 13px",
                   color: "white"
                 }}>
-                  <i className="fas fa-book" style={{ fontSize: "24px" }}></i>
+                  <i className="fas fa-book" style={{ fontSize: "20px" }}></i>
                 </div>
-                <h5 className="card-title mb-0 fw-bold">What is iNotebook?</h5>
+                <h5 className="font-serif mb-0 fw-bold">What is iNotebook?</h5>
               </div>
-              <p className="card-text text-muted">
-                <strong>iNotebook</strong> is a modern, cloud-based note-taking application built with the MERN stack. 
-                Organize your thoughts, ideas, and important information securely - accessible from anywhere, anytime.
+              <p className="text-muted mb-0" style={{ lineHeight: 1.7 }}>
+                <strong style={{ color: "var(--text-primary)" }}>iNotebook</strong> is a modern, offline-ready note-taking application built with the MERN stack and Capacitor.
+                Capture ideas, set custom alarm reminders, and access your notes securely across web and mobile.
               </p>
             </div>
           </div>
         </div>
 
         {/* Card 2 - Key Features */}
-        <div className="col-md-6">
-          <div className="card h-100 border-0 shadow-lg hover-card" style={{ borderLeft: "4px solid #f093fb" }}>
-            <div className="card-body p-4">
+        <div className="col-md-6 note-stagger-enter" style={{ animationDelay: "90ms" }}>
+          <div className="about-rgb-card h-100">
+            <div className="about-rgb-card-inner p-4 h-100">
               <div className="d-flex align-items-center mb-3">
-                <div className="icon-box me-3" style={{ 
-                  background: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
+                <div className="icon-box me-3" style={{
+                  background: "linear-gradient(135deg, rgb(236, 72, 153), rgb(244, 63, 94))",
                   borderRadius: "12px",
-                  padding: "12px",
+                  padding: "11px 12px",
                   color: "white"
                 }}>
-                  <i className="fas fa-star" style={{ fontSize: "24px" }}></i>
+                  <i className="fas fa-star" style={{ fontSize: "20px" }}></i>
                 </div>
-                <h5 className="card-title mb-0 fw-bold">Key Features</h5>
+                <h5 className="font-serif mb-0 fw-bold">Key Features</h5>
               </div>
-              <ul className="list-unstyled mb-0">
-                <li className="mb-2">
-                  <i className="fas fa-check-circle text-success me-2"></i>
-                  Create and save unlimited notes
-                </li>
-                <li className="mb-2">
-                  <i className="fas fa-check-circle text-success me-2"></i>
-                  Edit or delete notes instantly
-                </li>
-                <li className="mb-2">
-                  <i className="fas fa-check-circle text-success me-2"></i>
-                  Secure authentication system
-                </li>
-                <li className="mb-2">
-                  <i className="fas fa-check-circle text-success me-2"></i>
-                  Clean and intuitive interface
-                </li>
-                <li className="mb-0">
-                  <i className="fas fa-check-circle text-success me-2"></i>
-                  Tag-based organization
-                </li>
+              <ul className="list-unstyled mb-0 d-flex flex-column gap-2">
+                {KEY_FEATURES.map((feat) => (
+                  <li key={feat} className="d-flex align-items-start gap-2 text-muted small" style={{ lineHeight: 1.5 }}>
+                    <i className="fas fa-check-circle text-success mt-1 flex-shrink-0"></i>
+                    <span>{feat}</span>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
         </div>
 
-        {/* Card 3 - Why Use */}
-        <div className="col-md-6">
-          <div className="card h-100 border-0 shadow-lg hover-card" style={{ borderLeft: "4px solid #4facfe" }}>
-            <div className="card-body p-4">
+        {/* Card 3 - Why Choose iNotebook */}
+        <div className="col-md-6 note-stagger-enter" style={{ animationDelay: "140ms" }}>
+          <div className="about-rgb-card h-100">
+            <div className="about-rgb-card-inner p-4 h-100">
               <div className="d-flex align-items-center mb-3">
-                <div className="icon-box me-3" style={{ 
-                  background: "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
+                <div className="icon-box me-3" style={{
+                  background: "linear-gradient(135deg, rgb(14, 165, 233), rgb(59, 130, 246))",
                   borderRadius: "12px",
-                  padding: "12px",
+                  padding: "11px 14px",
                   color: "white"
                 }}>
-                  <i className="fas fa-lightbulb" style={{ fontSize: "24px" }}></i>
+                  <i className="fas fa-lightbulb" style={{ fontSize: "20px" }}></i>
                 </div>
-                <h5 className="card-title mb-0 fw-bold">Why Choose iNotebook?</h5>
+                <h5 className="font-serif mb-0 fw-bold">Why Choose iNotebook?</h5>
               </div>
-              <p className="card-text text-muted">
-                Perfect for students, professionals, and anyone who needs a reliable place to store ideas. 
-                Keep everything organized and never lose an important thought again. Access your notes from any device, anytime.
+              <p className="text-muted mb-0" style={{ lineHeight: 1.7 }}>
+                Designed for students, developers, and everyday thinkers who want speed without clutter.
+                Even without internet, your notes stay available on your device and sync seamlessly when you reconnect.
               </p>
             </div>
           </div>
         </div>
 
         {/* Card 4 - Tech Stack */}
-        <div className="col-md-6">
-          <div className="card h-100 border-0 shadow-lg hover-card" style={{ borderLeft: "4px solid #43e97b" }}>
-            <div className="card-body p-4">
+        <div className="col-md-6 note-stagger-enter" style={{ animationDelay: "190ms" }}>
+          <div className="about-rgb-card h-100">
+            <div className="about-rgb-card-inner p-4 h-100">
               <div className="d-flex align-items-center mb-3">
-                <div className="icon-box me-3" style={{ 
-                  background: "linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)",
+                <div className="icon-box me-3" style={{
+                  background: "linear-gradient(135deg, rgb(16, 185, 129), rgb(14, 165, 233))",
                   borderRadius: "12px",
-                  padding: "12px",
+                  padding: "11px 11px",
                   color: "white"
                 }}>
-                  <i className="fas fa-code" style={{ fontSize: "24px" }}></i>
+                  <i className="fas fa-code" style={{ fontSize: "20px" }}></i>
                 </div>
-                <h5 className="card-title mb-0 fw-bold">Built With</h5>
+                <h5 className="font-serif mb-0 fw-bold">Built With</h5>
               </div>
-            
-             
-             <div className="d-flex flex-wrap gap-2">
-  <span className="badge bg-primary px-3 py-2">
-    <i className="fab fa-react me-2"></i>React
-  </span>
-  <span className="badge bg-success px-3 py-2">
-    <i className="fab fa-node-js me-2"></i>Node.js
-  </span>
-  <span className="badge bg-warning text-dark px-3 py-2">
-    <i className="fas fa-server me-2"></i>Express
-  </span>
-  <span className="badge bg-info px-3 py-2">
-    <i className="fas fa-database me-2"></i>MongoDB
-  </span>
-  <span className="badge bg-secondary px-3 py-2">
-    <i className="fab fa-bootstrap me-2"></i>Bootstrap
-  </span>
-  <span className="badge bg-dark px-3 py-2">
-    <i className="fas fa-key me-2"></i>JWT Auth
-  </span>
-</div>
-
-              
+              <div className="d-flex flex-wrap gap-2">
+                {TECH_STACK.map((tech) => (
+                  <span key={tech.name} className="tech-glass-pill font-mono">
+                    <i className={`${tech.icon} me-2`} style={{ color: tech.color }}></i>
+                    {tech.name}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </div>
-
       </div>
 
       {/* Stats Section */}
-      <div className="row mt-5 text-center">
-        <div className="col-md-4 mb-3">
-          <div className="stat-card p-4">
-            <h2 className="display-5 fw-bold text-primary">100%</h2>
-            <p className="text-muted mb-0">Secure</p>
+      <div className="row mt-4 g-3 text-center">
+        <div className="col-md-4 note-stagger-enter" style={{ animationDelay: "230ms" }}>
+          <div className="about-rgb-card h-100">
+            <div className="about-rgb-card-inner stat-card-inner p-4 h-100">
+              <div className="stat-mini-icon mx-auto mb-2" style={{ color: "rgb(99, 102, 241)" }}>
+                <i className="fas fa-shield-alt"></i>
+              </div>
+              <h2 className="display-6 fw-bold rgb-stat-1 mb-1">100%</h2>
+              <p className="text-muted small mb-0 font-mono">JWT Encrypted</p>
+            </div>
           </div>
         </div>
-        <div className="col-md-4 mb-3">
-          <div className="stat-card p-4">
-            <h2 className="display-5 fw-bold text-success">24/7</h2>
-            <p className="text-muted mb-0">Access</p>
+        <div className="col-md-4 note-stagger-enter" style={{ animationDelay: "270ms" }}>
+          <div className="about-rgb-card h-100">
+            <div className="about-rgb-card-inner stat-card-inner p-4 h-100">
+              <div className="stat-mini-icon mx-auto mb-2" style={{ color: "rgb(16, 185, 129)" }}>
+                <i className="fas fa-sync-alt"></i>
+              </div>
+              <h2 className="display-6 fw-bold rgb-stat-2 mb-1">24/7</h2>
+              <p className="text-muted small mb-0 font-mono">Offline &amp; Cloud Sync</p>
+            </div>
           </div>
         </div>
-        <div className="col-md-4 mb-3">
-          <div className="stat-card p-4">
-            <h2 className="display-5 fw-bold text-info">Free</h2>
-            <p className="text-muted mb-0">Forever</p>
+        <div className="col-md-4 note-stagger-enter" style={{ animationDelay: "310ms" }}>
+          <div className="about-rgb-card h-100">
+            <div className="about-rgb-card-inner stat-card-inner p-4 h-100">
+              <div className="stat-mini-icon mx-auto mb-2" style={{ color: "rgb(236, 72, 153)" }}>
+                <i className="fas fa-infinity"></i>
+              </div>
+              <h2 className="display-6 fw-bold rgb-stat-3 mb-1">Free</h2>
+              <p className="text-muted small mb-0 font-mono">Forever</p>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Call to Action */}
-      <div className="text-center mt-5 p-4 p-md-5 rounded-4 cta-card-editorial shadow-lg">
+      <div className="text-center mt-5 p-4 p-md-5 rounded-4 cta-card-editorial shadow-lg note-stagger-enter" style={{ animationDelay: "350ms" }}>
         <h3 className="text-white font-serif fw-bold mb-2">Ready to Get Started?</h3>
         <p className="text-white opacity-90 mb-4">Organize your thoughts &amp; reminders anywhere!</p>
 
@@ -267,65 +269,116 @@ const About = () => {
         </div>
       </div>
 
-      {/* Enhanced Hover Effect CSS */}
       <style>{`
-      
         .about-page-container {
-          margin-top: 32px;
-          margin-bottom: 24px;
+          margin-top: 24px;
+          margin-bottom: 36px;
         }
-
         @media (max-width: 480px) {
           .about-page-container {
-            margin-top: 20px;
+            margin-top: 12px;
             padding-left: 14px;
             padding-right: 14px;
           }
         }
-
-        
-        .hover-card {
-          transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
-          cursor: pointer;
+        .about-hero {
+          z-index: 1;
         }
-        
-        .hover-card:hover {
-          transform: translateY(-10px);
-          box-shadow: 0 20px 40px rgba(0,0,0,0.15) !important;
+        .hero-rgb-glow {
+          position: absolute;
+          top: -30px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 340px;
+          height: 140px;
+          background: radial-gradient(circle, rgba(147, 51, 234, 0.22), rgba(14, 165, 233, 0.12), transparent 70%);
+          filter: blur(28px);
+          pointer-events: none;
+          z-index: -1;
         }
-
-        .stat-card {
-          background: var(--bg-card);
-          border: 1px solid var(--border-subtle);
-          border-radius: 15px;
-          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-          transition: all 0.3s ease;
+        .rgb-text-flow {
+          background: linear-gradient(
+            125deg,
+            rgb(99, 102, 241),
+            rgb(236, 72, 153),
+            rgb(14, 165, 233),
+            rgb(16, 185, 129)
+          );
+          background-size: 300% 300%;
+          -webkit-background-clip: text;
+          WebkitTextFillColor: transparent;
+          background-clip: text;
+          color: transparent;
+          animation: rgbGradientFlow 10s ease infinite;
         }
-
-        .stat-card:hover {
-          background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
-          transform: scale(1.05);
+        .about-rgb-card {
+          position: relative;
+          border-radius: 18px;
+          padding: 1.5px;
+          background: var(--border-subtle);
+          transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
         }
-
+        .about-rgb-card:hover {
+          transform: translateY(-4px);
+          background: linear-gradient(
+            125deg,
+            rgb(79, 70, 229),
+            rgb(147, 51, 234),
+            rgb(236, 72, 153),
+            rgb(14, 165, 233),
+            rgb(16, 185, 129)
+          );
+          background-size: 300% 300%;
+          animation: rgbGradientFlow 8s ease infinite;
+          box-shadow: 0 14px 32px rgba(79, 70, 229, 0.14);
+        }
+        [data-bs-theme="dark"] .about-rgb-card:hover {
+          box-shadow: 0 14px 32px rgba(147, 51, 234, 0.22);
+        }
+        .about-rgb-card-inner {
+          background-color: var(--bg-surface);
+          border-radius: 16.5px;
+        }
         .icon-box {
           transition: transform 0.3s ease;
         }
-
-        .hover-card:hover .icon-box {
-          transform: rotate(5deg) scale(1.1);
+        .about-rgb-card:hover .icon-box {
+          transform: rotate(6deg) scale(1.08);
         }
-
-        .badge {
-          font-size: 0.9rem;
+        .tech-glass-pill {
+          display: inline-flex;
+          align-items: center;
+          padding: 6px 12px;
+          border-radius: 50px;
+          font-size: 0.78rem;
           font-weight: 500;
-          transition: all 0.3s ease;
+          background-color: var(--bg-pill);
+          color: var(--text-primary);
+          border: 1px solid var(--border-subtle);
+          transition: transform 0.2s ease, border-color 0.2s ease;
         }
-
-        .badge:hover {
+        .tech-glass-pill:hover {
           transform: translateY(-2px);
-          box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+          border-color: rgba(147, 51, 234, 0.5);
         }
-
+        .stat-mini-icon {
+          font-size: 1.25rem;
+        }
+        .rgb-stat-1 {
+          background: linear-gradient(135deg, rgb(79, 70, 229), rgb(14, 165, 233));
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
+        .rgb-stat-2 {
+          background: linear-gradient(135deg, rgb(16, 185, 129), rgb(14, 165, 233));
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
+        .rgb-stat-3 {
+          background: linear-gradient(135deg, rgb(236, 72, 153), rgb(147, 51, 234));
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
         .cta-card-editorial {
           background: linear-gradient(
             125deg,
@@ -338,17 +391,14 @@ const About = () => {
           background-size: 320% 320%;
           animation: rgbGradientFlow 14s ease infinite;
         }
-
         @keyframes rgbGradientFlow {
           0% { background-position: 0% 50%; }
           50% { background-position: 100% 50%; }
           100% { background-position: 0% 50%; }
         }
-
         .cta-pill-btn {
           font-size: 0.9rem;
         }
-
         @media (max-width: 575px) {
           .cta-pill-btn {
             width: 100%;
@@ -356,9 +406,6 @@ const About = () => {
           }
         }
       `}</style>
-
-      
-
     </div>
   );
 };
