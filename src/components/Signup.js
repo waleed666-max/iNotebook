@@ -49,13 +49,11 @@ const Signup = (props) => {
     }
 
     return (
-        <div className="auth-container">
-            <div className="card shadow-sm auth-card" style={{ border: "1px solid var(--border-subtle)", borderTop: "4px solid var(--accent)", borderRadius: "16px" }}>
+        <div className="auth-container page-fade-in">
+            <div className="card shadow-sm auth-card" style={{ border: "1px solid var(--border-subtle)", borderTop: "4px solid rgb(147, 51, 234)", borderRadius: "18px" }}>
                 <div className="card-body auth-card-body">
                     <div className="text-center mb-4">
-                        <div className="icon-box mx-auto mb-3" style={{
-                            backgroundColor: "var(--accent)"
-                        }}>
+                        <div className="icon-box btn-rgb-flow mx-auto mb-3">
                             <i className="fas fa-user-plus"></i>
                         </div>
                         <h2 className="font-serif fw-bold mb-2 auth-title" style={{ color: "var(--text-primary)" }}>
@@ -149,7 +147,7 @@ const Signup = (props) => {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="btn btn-editorial w-100 fw-bold rounded-pill auth-submit-btn"
+                            className="btn btn-rgb-flow w-100 fw-bold rounded-pill auth-submit-btn"
                         >
                             {loading ? (
                                 <>
@@ -221,8 +219,8 @@ const Signup = (props) => {
                     font-size: 1rem;
                 }
                 .auth-input:focus {
-                    border-color: #f093fb;
-                    box-shadow: 0 0 0 0.2rem rgba(240, 147, 251, 0.25);
+                    border-color: rgb(147, 51, 234);
+                    box-shadow: 0 0 0 0.2rem rgba(147, 51, 234, 0.2);
                 }
 
                 .auth-submit-btn {

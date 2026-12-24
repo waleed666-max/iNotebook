@@ -345,7 +345,7 @@ const Notes = (props) => {
                                 <button
                                     type="submit"
                                     disabled={savingNew || newNote.title.trim().length < 5 || newNote.description.trim().length < 5}
-                                    className="btn btn-editorial rounded-pill px-4"
+                                    className="btn btn-rgb-flow rounded-pill px-4"
                                 >
                                     {savingNew ? (
                                         <>
@@ -602,7 +602,7 @@ const Notes = (props) => {
                                 disabled={note.etitle.trim().length < 5 || note.edescription.trim().length < 5}
                                 onClick={handleUpdateSubmit}
                                 type="button"
-                                className="btn btn-editorial rounded-pill px-4"
+                                className="btn btn-rgb-flow rounded-pill px-4"
                             >
                                 <i className="fas fa-check me-1"></i>Update Note
                             </button>
