@@ -176,8 +176,8 @@ const About = () => {
       </div>
 
       {/* Call to Action */}
-      <div className="text-center mt-5 p-4 p-md-5 rounded-4 cta-card-editorial" style={{ 
-        backgroundColor: "var(--accent)"
+      <div className="text-center mt-5 p-4 p-md-5 rounded-4 cta-card-editorial shadow-lg" style={{ 
+        background: "linear-gradient(135deg, rgb(79, 70, 229) 0%, rgb(147, 51, 234) 50%, rgb(236, 72, 153) 100%)"
       }}>
         <h3 className="text-white font-serif fw-bold mb-2">Ready to Get Started?</h3>
         <p className="text-white opacity-90 mb-4">Organize your thoughts &amp; reminders anywhere!</p>
@@ -189,7 +189,7 @@ const About = () => {
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-light rounded-pill px-4 py-2 fw-semibold shadow-sm cta-pill-btn text-nowrap"
-              style={{ color: "var(--accent)" }}
+              style={{ color: "rgb(79, 70, 229)" }}
             >
               <i className="fab fa-android me-2"></i>Android App (.apk)
             </a>
