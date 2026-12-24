@@ -43,7 +43,7 @@ const Navbar = () => {
         });
     };
 
-    const showAuthButtons = location.pathname !== "/login" && location.pathname !== "/signup";
+    const showAuthButtons = location.pathname !== "/login" && location.pathname !== "/signup" && location.pathname !== "/about";
 
     return (
         <header className="editorial-navbar-wrap">
@@ -51,7 +51,7 @@ const Navbar = () => {
                 <div className="container">
                     <div className="d-flex align-items-center gap-3">
                         <Link className="navbar-brand d-flex align-items-center gap-2 m-0" to="/">
-                            <span className="brand-badge">
+                            <span className="brand-badge btn-rgb-flow">
                                 <i className="fas fa-book-open"></i>
                             </span>
                             <span className="font-serif fw-bold brand-title">iNotebook</span>
@@ -222,7 +222,6 @@ const Navbar = () => {
                     width: 34px;
                     height: 34px;
                     border-radius: 9px;
-                    background-color: var(--accent);
                     color: #ffffff;
                     display: inline-flex;
                     align-items: center;
@@ -314,13 +313,12 @@ const Navbar = () => {
                     background-color: var(--bg-pill);
                 }
                 .btn-editorial-sm {
-                    background-color: var(--accent);
-                    border-color: var(--accent);
+                    background: linear-gradient(125deg, rgb(79, 70, 229), rgb(147, 51, 234), rgb(236, 72, 153));
+                    border-color: transparent;
                     color: #ffffff !important;
                 }
                 .btn-editorial-sm:hover {
-                    background-color: var(--accent-hover);
-                    border-color: var(--accent-hover);
+                    opacity: 0.92;
                 }
                 .editorial-status-pill {
                     padding: 4px 10px;
