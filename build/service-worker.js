@@ -64,3 +64,24 @@ self.addEventListener('fetch', (event) => {
     );
   }
 });
+
+self.addEventListener('notificationclick', (event) => {
+  const action = event.action || 'tap';
+  const noteId = event.notification?.data?.noteId;
+  event.notification.close();
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          client.focus();
+        }
+        client.postMessage({ type: 'REMINDER_NOTIFICATION_ACTION', action, noteId });
+        return;
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow('/');
+      }
+    })
+  );
+});

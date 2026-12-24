@@ -5,6 +5,7 @@ import AlarmModal from './AlarmModal';
 import { useNavigate } from "react-router-dom";
 import { NOTE_COLORS, QUICK_TAGS, getNoteColorStyle } from "../utils/noteColors";
 import { RINGTONES, playRingtoneOnce } from "../utils/alarmAudio";
+import { initNotifications } from "../utils/nativeNotifications";
 
 const toLocalInputValue = (isoStr) => {
     if (!isoStr) return "";
@@ -36,6 +37,7 @@ const Notes = (props) => {
         reminderTone: "chime"
     });
     const [savingNew, setSavingNew] = useState(false);
+    const [updatingNote, setUpdatingNote] = useState(false);
 
     const [note, setNote] = useState({
         id: "",
@@ -69,6 +71,9 @@ const Notes = (props) => {
         e.preventDefault();
         setSavingNew(true);
         const reminderIso = newNote.reminderAt ? new Date(newNote.reminderAt).toISOString() : null;
+        if (reminderIso) {
+            await initNotifications();
+        }
         const ok = await addNote(
             newNote.title.trim(),
             newNote.description.trim(),
@@ -108,7 +113,11 @@ const Notes = (props) => {
     };
 
     const handleUpdateSubmit = async () => {
+        setUpdatingNote(true);
         const reminderIso = note.ereminderAt ? new Date(note.ereminderAt).toISOString() : null;
+        if (reminderIso) {
+            await initNotifications();
+        }
         const ok = await editNote(
             note.id,
             note.etitle.trim(),
@@ -120,6 +129,7 @@ const Notes = (props) => {
             note.ereminderTone,
             reminderIso ? false : undefined
         );
+        setUpdatingNote(false);
         refClose.current.click();
         if (ok) {
             props.showAlert("Note Updated Successfully", "success");
@@ -599,12 +609,21 @@ const Notes = (props) => {
                                 Close
                             </button>
                             <button
-                                disabled={note.etitle.trim().length < 5 || note.edescription.trim().length < 5}
+                                disabled={updatingNote || note.etitle.trim().length < 5 || note.edescription.trim().length < 5}
                                 onClick={handleUpdateSubmit}
                                 type="button"
                                 className="btn btn-rgb-flow rounded-pill px-4"
                             >
-                                <i className="fas fa-check me-1"></i>Update Note
+                                {updatingNote ? (
+                                    <>
+                                        <span className="spinner-border spinner-border-sm me-2" role="status"></span>
+                                        Updating...
+                                    </>
+                                ) : (
+                                    <>
+                                        <i className="fas fa-check me-1"></i>Update Note
+                                    </>
+                                )}
                             </button>
                         </div>
                     </div>

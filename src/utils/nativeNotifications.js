@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 
 const CHANNEL_ID = 'inotebook_alarms_v3';
+const ACTION_TYPE_ID = 'REMINDER_ACTIONS';
 
 // Convert MongoDB _id (hex string) or temp id into a stable positive 32-bit int
 const noteIdToInt = (idStr = '') => {
@@ -31,11 +32,22 @@ export const initNotifications = async () => {
         id: CHANNEL_ID,
         name: 'Note Alarms & Reminders',
         description: 'High-priority heads-up reminders for your notes',
-        importance: 5, // MAX importance -> heads-up banner + sound
+        importance: 5,
         visibility: 1,
         vibration: true,
         lights: true,
         lightColor: '#C2410C',
+      });
+      await LocalNotifications.registerActionTypes({
+        types: [
+          {
+            id: ACTION_TYPE_ID,
+            actions: [
+              { id: 'snooze', title: 'Snooze 10m', foreground: true },
+              { id: 'dismiss', title: 'Dismiss', foreground: true },
+            ],
+          },
+        ],
       });
     } catch (err) {
       console.warn('Native notification init failed:', err);
@@ -78,6 +90,7 @@ export const scheduleNoteReminder = async (note) => {
             smallIcon: 'ic_stat_notify',
             iconColor: '#C2410C',
             channelId: CHANNEL_ID,
+            actionTypeId: ACTION_TYPE_ID,
             autoCancel: true,
             schedule: {
               at: fireDate,
@@ -109,49 +122,68 @@ export const syncAllNativeReminders = async (notes = []) => {
   }
 };
 
+export const registerNativeActionListener = (onAction) => {
+  if (!isNativeApp()) return () => {};
+  let handlePromise;
+  try {
+    handlePromise = LocalNotifications.addListener('localNotificationActionPerformed', (event) => {
+      const noteId = event?.notification?.extra?.noteId;
+      const actionId = event?.actionId;
+      if (noteId) {
+        onAction(actionId, noteId);
+      }
+    });
+  } catch {
+    return () => {};
+  }
+  return () => {
+    if (handlePromise && typeof handlePromise.then === 'function') {
+      handlePromise.then((h) => h.remove()).catch(() => {});
+    }
+  };
+};
+
 export const showBrowserNotification = async (note) => {
+  // On native Android, scheduleNoteReminder already delivers the single system notification
+  if (isNativeApp()) return;
+
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+
   const bodyText = note.description
     ? note.description.slice(0, 140)
     : 'You have a note reminder';
 
-  if (isNativeApp()) {
+  // Prefer ServiceWorkerRegistration.showNotification (works on mobile Chrome + supports actions)
+  if ('serviceWorker' in navigator) {
     try {
-      const immediateId = noteIdToInt(`${note._id}_now`);
-      await LocalNotifications.schedule({
-        notifications: [
-          {
-            id: immediateId,
-            title: `⏰ ${note.title}`,
-            body: bodyText,
-            largeBody: bodyText,
-            summaryText: 'iNotebook Reminder',
-            smallIcon: 'ic_stat_notify',
-            iconColor: '#C2410C',
-            channelId: CHANNEL_ID,
-            autoCancel: true,
-            schedule: {
-              at: new Date(Date.now() + 250),
-              allowWhileIdle: true,
-            },
-            extra: { noteId: note._id },
-          },
-        ],
-      });
+      const reg = await navigator.serviceWorker.ready;
+      if (reg && typeof reg.showNotification === 'function') {
+        await reg.showNotification(`⏰ ${note.title}`, {
+          body: bodyText,
+          icon: '/logo192.png',
+          badge: '/favicon.png',
+          tag: `note-reminder-${note._id}`,
+          requireInteraction: true,
+          actions: [
+            { action: 'snooze', title: 'Snooze 10m' },
+            { action: 'dismiss', title: 'Dismiss' },
+          ],
+          data: { noteId: note._id },
+        });
+        return;
+      }
     } catch {
-      // ignore
+      // fallback to standard Notification below
     }
-    return;
   }
 
-  if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-    try {
-      new Notification(`⏰ ${note.title}`, {
-        body: bodyText,
-        icon: '/logo192.png',
-        tag: `note-reminder-${note._id}`,
-      });
-    } catch {
-      // ignore
-    }
+  try {
+    new Notification(`⏰ ${note.title}`, {
+      body: bodyText,
+      icon: '/logo192.png',
+      tag: `note-reminder-${note._id}`,
+    });
+  } catch {
+    // ignore
   }
 };

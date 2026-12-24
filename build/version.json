@@ -1,5 +1,5 @@
 {
-  "version": "1.0.2",
+  "version": "1.0.3",
   "apkUrl": "https://github.com/waleed666-max/iNotebook/releases/download/latest/iNotebook.apk",
-  "notes": "New animated RGB design, softer colors, aligned About cards & mobile UI fixes."
+  "notes": "Single exact alarm notification with Snooze & Dismiss buttons, browser notifications & Updating button state."
 }

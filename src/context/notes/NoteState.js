@@ -14,8 +14,10 @@ import {
     scheduleNoteReminder,
     cancelNoteReminder,
     syncAllNativeReminders,
+    registerNativeActionListener,
     showBrowserNotification,
 } from "../../utils/nativeNotifications";
+import { stopAlarmLoop } from "../../utils/alarmAudio";
 
 const NOTES_CACHE_KEY = 'inotebook_notes_cache';
 
@@ -488,12 +490,13 @@ const NoteState = (props) => {
             }
         };
 
-        const timer = setInterval(checkDueReminders, 15000);
+        const timer = setInterval(checkDueReminders, 2000);
         checkDueReminders();
         return () => clearInterval(timer);
     }, [notes, activeAlarmNote]);
 
-    const dismissReminder = async (note) => {
+    const dismissReminder = useCallback(async (note) => {
+        stopAlarmLoop();
         setActiveAlarmNote(null);
         await editNote(
             note._id,
@@ -506,9 +509,10 @@ const NoteState = (props) => {
             note.reminderTone,
             true
         );
-    };
+    }, []);
 
-    const snoozeReminder = async (note, minutes = 10) => {
+    const snoozeReminder = useCallback(async (note, minutes = 10) => {
+        stopAlarmLoop();
         setActiveAlarmNote(null);
         const nextTime = new Date(Date.now() + minutes * 60 * 1000).toISOString();
         await editNote(
@@ -522,7 +526,40 @@ const NoteState = (props) => {
             note.reminderTone,
             false
         );
-    };
+    }, []);
+
+    // Handle Snooze / Dismiss taps from native or Service Worker notifications
+    useEffect(() => {
+        const handleNotificationAction = (actionId, noteId) => {
+            const target = notesRef.current.find((n) => n._id === noteId);
+            if (!target) return;
+            if (actionId === 'dismiss') {
+                dismissReminder(target);
+            } else if (actionId === 'snooze') {
+                snoozeReminder(target, 10);
+            } else {
+                setActiveAlarmNote(target);
+            }
+        };
+
+        const cleanupNative = registerNativeActionListener(handleNotificationAction);
+
+        const handleSwMessage = (event) => {
+            if (event?.data?.type === 'REMINDER_NOTIFICATION_ACTION') {
+                handleNotificationAction(event.data.action, event.data.noteId);
+            }
+        };
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.addEventListener('message', handleSwMessage);
+        }
+
+        return () => {
+            cleanupNative();
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.removeEventListener('message', handleSwMessage);
+            }
+        };
+    }, [dismissReminder, snoozeReminder]);
 
     return (
         <NoteContext.Provider value={{
