@@ -179,7 +179,8 @@ const About = () => {
       </div>
 
       {/* Call to Action */}
-      <div className="text-center mt-5 p-4 p-md-5 rounded-4 cta-card-editorial shadow-lg note-stagger-enter" style={{ animationDelay: "350ms" }}>
+      <div className="note-stagger-enter" style={{ animationDelay: "350ms" }}>
+        <div className="text-center mt-5 p-4 p-md-5 rounded-4 cta-card-editorial shadow-lg">
         <h3 className="text-white font-serif fw-bold mb-2">Ready to Get Started?</h3>
         <p className="text-white opacity-90 mb-4">Organize your thoughts &amp; reminders anywhere!</p>
 
@@ -224,6 +225,7 @@ const About = () => {
         <p className="text-white mb-0 opacity-75 font-mono" style={{ fontSize: "0.74rem" }}>
           Version {APP_VERSION}
         </p>
+        </div>
       </div>
 
       {/* iOS Install Guide Modal */}
