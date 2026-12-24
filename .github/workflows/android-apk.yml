@@ -31,7 +31,7 @@ jobs:
       - name: Build React production bundle
         env:
           GENERATE_SOURCEMAP: 'false'
-          REACT_APP_API_URL: ${{ vars.REACT_APP_API_URL || secrets.REACT_APP_API_URL || '' }}
+          REACT_APP_API_URL: ${{ vars.REACT_APP_API_URL || secrets.REACT_APP_API_URL || 'https://i-notebook-eight-drab.vercel.app' }}
         run: npm run build
 
       - name: Sync Capacitor Android
