@@ -182,7 +182,7 @@ const About = () => {
         <h3 className="text-white fw-bold mb-3">Ready to Get Started?</h3>
         <p className="text-white mb-4">Start organizing your thoughts today!</p>
         {!isNativeApp() && (
-          <div className="mb-4">
+          <div className="mb-3">
             <a
               href={APK_DOWNLOAD_URL}
               target="_blank"
@@ -194,9 +194,20 @@ const About = () => {
             </a>
           </div>
         )}
-        <h3 className="container text-white ">
-          ©2026 | 666 | All Rights Reserved.
-        </h3>
+        <div className="mb-3">
+          <a
+            href="https://waleed-portfolio-taupe.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-outline-light rounded-pill px-4 py-2 fw-semibold"
+          >
+            <i className="fas fa-user-tie me-2"></i>Built by 01w666 · Visit Portfolio
+            <i className="fas fa-external-link-alt ms-2" style={{ fontSize: "0.8rem" }}></i>
+          </a>
+        </div>
+        <h5 className="text-white mb-0 opacity-90">
+          ©2026 | 01w666 | All Rights Reserved.
+        </h5>
       </div>
 
       {/* Enhanced Hover Effect CSS */}
