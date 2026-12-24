@@ -951,7 +951,7 @@ const Notes = (props) => {
                     z-index: 1020;
                     padding: 11px 20px;
                     font-size: 0.92rem;
-                    box-shadow: 0 10px 26px rgba(147, 51, 234, 0.35) !important;
+                    box-shadow: 0 6px 18px rgba(129, 140, 248, 0.25) !important;
                 }
                 @media (max-width: 767px) {
                     .home-rgb-glow {
