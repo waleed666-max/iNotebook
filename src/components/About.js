@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { isNativeApp } from "../utils/nativeNotifications";
 import { APP_VERSION } from "../utils/appVersion";
 
@@ -24,6 +24,8 @@ const KEY_FEATURES = [
 ];
 
 const About = () => {
+  const [showIosModal, setShowIosModal] = useState(false);
+
   return (
     <div className="container about-page-container page-fade-in">
       {/* Hero Section */}
@@ -200,8 +202,7 @@ const About = () => {
             <button
               type="button"
               className="btn btn-outline-light rounded-pill px-4 py-2 fw-semibold cta-pill-btn text-nowrap"
-              data-bs-toggle="modal"
-              data-bs-target="#iosInstallModal"
+              onClick={() => setShowIosModal(true)}
             >
               <i className="fab fa-apple me-2"></i>iPhone / iPad Guide
             </button>
@@ -230,48 +231,64 @@ const About = () => {
         </div>
       </div>
 
-      {/* iOS Install Guide Modal */}
-      <div className="modal fade" id="iosInstallModal" tabIndex="-1" aria-labelledby="iosInstallModalLabel" aria-hidden="true">
-        <div className="modal-dialog modal-dialog-centered">
-          <div className="modal-content shadow-lg" style={{ borderRadius: "18px", border: "1px solid var(--border-subtle)" }}>
-            <div className="modal-header border-0 pb-1">
+      {/* iOS Install Guide Modal (React-controlled for 100% mobile reliability) */}
+      {showIosModal && (
+        <div
+          className="ios-guide-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="iosInstallModalLabel"
+          onClick={() => setShowIosModal(false)}
+        >
+          <div
+            className="ios-guide-dialog shadow-lg"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="d-flex justify-content-between align-items-start mb-3">
               <div>
                 <div className="eyebrow-label mb-1">iPhone &amp; iPad</div>
-                <h5 className="modal-title font-serif fw-bold mb-0" id="iosInstallModalLabel">
+                <h5 className="font-serif fw-bold mb-0" id="iosInstallModalLabel">
                   Install iNotebook on iOS
                 </h5>
               </div>
-              <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              <button
+                type="button"
+                className="btn-close"
+                aria-label="Close"
+                onClick={() => setShowIosModal(false)}
+              ></button>
             </div>
-            <div className="modal-body pt-2">
-              <p className="text-muted small mb-3">
-                Apple does not allow direct file downloads outside the App Store, so you can install iNotebook directly from Safari:
-              </p>
-              <ol className="small ps-3 mb-0 d-flex flex-column gap-2">
-                <li>
-                  Open{" "}
-                  <a
-                    href="https://i-noteboook.vercel.app/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="fw-bold text-decoration-underline text-primary"
-                  >
-                    i-noteboook.vercel.app
-                  </a>{" "}
-                  in <strong>Safari</strong> on your iPhone/iPad.
-                </li>
-                <li>Tap the <strong>Share</strong> button <i className="fas fa-share-square mx-1 text-primary"></i> at the bottom.</li>
-                <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
-              </ol>
-            </div>
-            <div className="modal-footer border-0 pt-2">
-              <button type="button" className="btn btn-editorial rounded-pill px-4 btn-sm" data-bs-dismiss="modal">
+            <p className="text-muted small mb-3">
+              Apple does not allow direct file downloads outside the App Store, so you can install iNotebook directly from Safari:
+            </p>
+            <ol className="small ps-3 mb-4 d-flex flex-column gap-2">
+              <li>
+                Open{" "}
+                <a
+                  href="https://i-noteboook.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="fw-bold text-decoration-underline text-primary"
+                >
+                  i-noteboook.vercel.app
+                </a>{" "}
+                in <strong>Safari</strong> on your iPhone/iPad.
+              </li>
+              <li>Tap the <strong>Share</strong> button <i className="fas fa-share-square mx-1 text-primary"></i> at the bottom.</li>
+              <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+            </ol>
+            <div className="text-end">
+              <button
+                type="button"
+                className="btn btn-rgb-flow rounded-pill px-4 btn-sm"
+                onClick={() => setShowIosModal(false)}
+              >
                 Got it
               </button>
             </div>
           </div>
         </div>
-      </div>
+      )}
 
       <style>{`
         .about-page-container {
@@ -424,6 +441,27 @@ const About = () => {
         }
         .cta-pill-btn {
           font-size: 0.9rem;
+        }
+        .ios-guide-backdrop {
+          position: fixed;
+          inset: 0;
+          background: rgba(18, 17, 16, 0.68);
+          backdrop-filter: blur(4px);
+          z-index: 2050;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 16px;
+        }
+        .ios-guide-dialog {
+          width: 100%;
+          max-width: 420px;
+          border-radius: 20px;
+          background-color: var(--bg-surface);
+          color: var(--text-primary);
+          border: 1px solid var(--border-subtle);
+          padding: 24px 22px 20px;
+          animation: fadeSlideUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         @media (max-width: 575px) {
           .cta-pill-btn {
