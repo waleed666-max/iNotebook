@@ -8,6 +8,8 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -44,9 +46,18 @@ jobs:
         run: |
           cd android
           ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/iNotebook.apk
 
-      - name: Upload iNotebook APK
+      - name: Upload iNotebook APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: iNotebook-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/iNotebook.apk
+
+      - name: Publish Public APK Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: iNotebook Android App (Latest)
+          body: Direct Android APK download for iNotebook (offline mode + background reminder alarms).
+          files: android/app/build/outputs/apk/debug/iNotebook.apk

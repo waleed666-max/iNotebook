@@ -1,4 +1,7 @@
 import React from "react";
+import { isNativeApp } from "../utils/nativeNotifications";
+
+const APK_DOWNLOAD_URL = "https://github.com/waleed666-max/iNotebook/releases/download/latest/iNotebook.apk";
 
 const About = () => {
   return (
@@ -178,6 +181,19 @@ const About = () => {
       }}>
         <h3 className="text-white fw-bold mb-3">Ready to Get Started?</h3>
         <p className="text-white mb-4">Start organizing your thoughts today!</p>
+        {!isNativeApp() && (
+          <div className="mb-4">
+            <a
+              href={APK_DOWNLOAD_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-light rounded-pill px-4 py-2 fw-semibold shadow-sm"
+              style={{ color: "var(--accent)" }}
+            >
+              <i className="fab fa-android me-2"></i>Download Android App (.apk)
+            </a>
+          </div>
+        )}
         <h3 className="container text-white ">
           ©2026 | 666 | All Rights Reserved.
         </h3>

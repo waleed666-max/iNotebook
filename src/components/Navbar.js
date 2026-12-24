@@ -1,8 +1,11 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Swal from 'sweetalert2';
-import { FiSun, FiMoon } from 'react-icons/fi';
+import { FiSun, FiMoon, FiDownload } from 'react-icons/fi';
 import noteContext from "../context/notes/noteContext";
+import { isNativeApp } from "../utils/nativeNotifications";
+
+const APK_DOWNLOAD_URL = "https://github.com/waleed666-max/iNotebook/releases/download/latest/iNotebook.apk";
 
 const Navbar = () => {
     const navigate = useNavigate();
@@ -94,6 +97,19 @@ const Navbar = () => {
                             {darkMode ? <FiSun size={17} className="text-warning" /> : <FiMoon size={16} />}
                         </button>
 
+                        {!isNativeApp() && (
+                            <a
+                                href={APK_DOWNLOAD_URL}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="editorial-pill-btn d-none d-md-inline-flex gap-1"
+                                title="Download Android App (.apk)"
+                            >
+                                <FiDownload size={14} />
+                                <span>Get App</span>
+                            </a>
+                        )}
+
                         {!isLoggedIn ? (
                             showAuthButtons && (
                                 <div className="d-none d-md-flex align-items-center gap-2">
@@ -154,6 +170,18 @@ const Navbar = () => {
                                 >
                                     About
                                 </Link>
+                                {!isNativeApp() && (
+                                    <a
+                                        href={APK_DOWNLOAD_URL}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="editorial-nav-link d-inline-flex align-items-center gap-1"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                    >
+                                        <FiDownload size={13} />
+                                        <span>Get App</span>
+                                    </a>
+                                )}
                             </div>
                             {!isLoggedIn && showAuthButtons && (
                                 <div className="d-flex gap-2">

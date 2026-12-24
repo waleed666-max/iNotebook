@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 
-const CHANNEL_ID = 'inotebook_reminders';
+const CHANNEL_ID = 'inotebook_alarms_v2';
 
 // Convert MongoDB _id (hex string) or temp id into a stable positive 32-bit int
 const noteIdToInt = (idStr = '') => {
@@ -29,11 +29,13 @@ export const initNotifications = async () => {
       }
       await LocalNotifications.createChannel({
         id: CHANNEL_ID,
-        name: 'Note Reminders & Alarms',
-        description: 'Alarms and reminders scheduled for your notes',
-        importance: 5, // MAX importance for heads-up + sound
+        name: 'Note Alarms & Reminders',
+        description: 'High-priority popup reminders for your notes',
+        importance: 5, // MAX importance -> heads-up banner + sound
         visibility: 1,
         vibration: true,
+        lights: true,
+        lightColor: '#C2410C',
       });
     } catch (err) {
       console.warn('Native notification init failed:', err);
@@ -61,13 +63,20 @@ export const scheduleNoteReminder = async (note) => {
       const fireDate = new Date(note.reminderAt);
       if (fireDate.getTime() <= Date.now()) return;
 
+      const bodyText = note.description
+        ? note.description.slice(0, 140)
+        : 'Tap to view your note';
+
       await LocalNotifications.schedule({
         notifications: [
           {
             id: notifId,
-            title: `Reminder: ${note.title}`,
-            body: note.description ? note.description.slice(0, 120) : 'Tap to open your note',
+            title: `⏰ ${note.title}`,
+            body: bodyText,
+            largeBody: bodyText,
+            summaryText: 'iNotebook Reminder',
             channelId: CHANNEL_ID,
+            autoCancel: true,
             schedule: {
               at: fireDate,
               allowWhileIdle: true,
@@ -102,7 +111,7 @@ export const showBrowserNotification = (note) => {
   if (isNativeApp()) return;
   if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
     try {
-      new Notification(`Reminder: ${note.title}`, {
+      new Notification(`⏰ ${note.title}`, {
         body: note.description ? note.description.slice(0, 120) : 'You have a note reminder',
         icon: '/logo192.png',
         tag: `note-reminder-${note._id}`,
