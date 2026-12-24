@@ -509,6 +509,7 @@ const NoteState = (props) => {
             note.reminderTone,
             true
         );
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const snoozeReminder = useCallback(async (note, minutes = 10) => {
@@ -526,6 +527,7 @@ const NoteState = (props) => {
             note.reminderTone,
             false
         );
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // Handle Snooze / Dismiss taps from native or Service Worker notifications
