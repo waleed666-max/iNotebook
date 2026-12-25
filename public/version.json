@@ -1,5 +1,5 @@
 {
-  "version": "1.0.3",
+  "version": "1.0.4",
   "apkUrl": "https://github.com/waleed666-max/iNotebook/releases/download/latest/iNotebook.apk",
-  "notes": "Single exact alarm notification with Snooze & Dismiss buttons, browser notifications & Updating button state."
+  "notes": "Fix offline Android exact alarm scheduling & foreground notification banner."
 }
